@@ -1,4 +1,4 @@
-﻿
+
 Microsoft Visual Studio Solution File, Format Version 12.00
 # Visual Studio Version 17
 VisualStudioVersion = 17.14.37203.1
@@ -6,6 +6,12 @@ MinimumVisualStudioVersion = 10.0.40219.1
 Project("{FAE04EC0-301F-11D3-BF4B-00C04F79EFBC}") = "Order-Management-System", "Order-Management-System\Order-Management-System.csproj", "{4E667255-3052-44B5-81C1-EF47947CB6A4}"
 EndProject
 Project("{FAE04EC0-301F-11D3-BF4B-00C04F79EFBC}") = "Order-Management-System.Tests", "Order-Management-System.Tests\Order-Management-System.Tests.csproj", "{36AA66D8-D8A2-4282-98D5-667C5B4A9ECF}"
+EndProject
+Project("{FAE04EC0-301F-11D3-BF4B-00C04F79EFBC}") = "OMS_Domain", "OMS_Domain\OMS_Domain.csproj", "{CF3C29B5-6B8F-4150-A448-73F2B03FE253}"
+EndProject
+Project("{FAE04EC0-301F-11D3-BF4B-00C04F79EFBC}") = "OMS_Infrastructure", "OMS_Infrastructure\OMS_Infrastructure.csproj", "{F63EFCD4-56E4-4230-B92C-349364FA528B}"
+EndProject
+Project("{FAE04EC0-301F-11D3-BF4B-00C04F79EFBC}") = "OMS_Application", "OMS_Application\OMS_Application.csproj", "{99590D78-F2BD-4732-88F0-C8D10C45DAA0}"
 EndProject
 Global
 	GlobalSection(SolutionConfigurationPlatforms) = preSolution
@@ -21,6 +27,18 @@ Global
 		{36AA66D8-D8A2-4282-98D5-667C5B4A9ECF}.Debug|Any CPU.Build.0 = Debug|Any CPU
 		{36AA66D8-D8A2-4282-98D5-667C5B4A9ECF}.Release|Any CPU.ActiveCfg = Release|Any CPU
 		{36AA66D8-D8A2-4282-98D5-667C5B4A9ECF}.Release|Any CPU.Build.0 = Release|Any CPU
+		{CF3C29B5-6B8F-4150-A448-73F2B03FE253}.Debug|Any CPU.ActiveCfg = Debug|Any CPU
+		{CF3C29B5-6B8F-4150-A448-73F2B03FE253}.Debug|Any CPU.Build.0 = Debug|Any CPU
+		{CF3C29B5-6B8F-4150-A448-73F2B03FE253}.Release|Any CPU.ActiveCfg = Release|Any CPU
+		{CF3C29B5-6B8F-4150-A448-73F2B03FE253}.Release|Any CPU.Build.0 = Release|Any CPU
+		{F63EFCD4-56E4-4230-B92C-349364FA528B}.Debug|Any CPU.ActiveCfg = Debug|Any CPU
+		{F63EFCD4-56E4-4230-B92C-349364FA528B}.Debug|Any CPU.Build.0 = Debug|Any CPU
+		{F63EFCD4-56E4-4230-B92C-349364FA528B}.Release|Any CPU.ActiveCfg = Release|Any CPU
+		{F63EFCD4-56E4-4230-B92C-349364FA528B}.Release|Any CPU.Build.0 = Release|Any CPU
+		{99590D78-F2BD-4732-88F0-C8D10C45DAA0}.Debug|Any CPU.ActiveCfg = Debug|Any CPU
+		{99590D78-F2BD-4732-88F0-C8D10C45DAA0}.Debug|Any CPU.Build.0 = Debug|Any CPU
+		{99590D78-F2BD-4732-88F0-C8D10C45DAA0}.Release|Any CPU.ActiveCfg = Release|Any CPU
+		{99590D78-F2BD-4732-88F0-C8D10C45DAA0}.Release|Any CPU.Build.0 = Release|Any CPU
 	EndGlobalSection
 	GlobalSection(SolutionProperties) = preSolution
 		HideSolutionNode = FALSE
