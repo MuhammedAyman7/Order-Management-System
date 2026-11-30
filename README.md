@@ -10,14 +10,15 @@ REST API for managing products and orders for a single shop, with Admin and Clie
 
 ### Implemented
 - ASP.NET Core Web API project setup
-- `/health` endpoint (smoke test with xUnit and `WebApplicationFactory` in progress)
+- `/health` endpoint (smoke test with xUnit and `WebApplicationFactory` done)
+- GitHub Actions CI (build and test on every push and Pull Request)
+
 
 ### Planned
 - JWT login and registration with refresh tokens
 - Product management (Admin only)
 - Order creation with stock checks inside a transaction
 - Optimistic concurrency on stock (`RowVersion`) to prevent race conditions
-- GitHub Actions CI (build and test on every push and Pull Request)
 - Dockerfile, caching, deployment
 
 ## Tech Stack
