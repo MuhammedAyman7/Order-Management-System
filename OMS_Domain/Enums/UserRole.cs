@@ -8,7 +8,7 @@ namespace OMS_Domain.Enums
 {
     public enum UserRole
     {
-        Admin ,
-        Customer
+        Customer,
+        Admin
     }
 }

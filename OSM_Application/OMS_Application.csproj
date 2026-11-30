@@ -6,4 +6,8 @@
     <Nullable>enable</Nullable>
   </PropertyGroup>
 
+  <ItemGroup>
+    <ProjectReference Include="..\OMS_Domain\OMS_Domain.csproj" />
+  </ItemGroup>
+
 </Project>
