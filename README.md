@@ -24,7 +24,7 @@ REST API for managing products and orders for a single shop, with Admin and Clie
 
 | Area | Technology |
 |---|---|
-| Framework | .NET <!-- TODO: version -->, ASP.NET Core Web API |
+| Framework | .NET 9 |
 | Data | EF Core |
 | Testing | xUnit |
 | CI/CD | GitHub Actions (planned) |
