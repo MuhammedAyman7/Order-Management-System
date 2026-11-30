@@ -23,4 +23,5 @@ app.MapControllers();
 app.MapGet("/health", () => Results.Ok(new { status = "Healthy" }));
 
 app.Run();
-    
+
+public partial class Program { } // Expose Program class for testing
