@@ -15,4 +15,9 @@
     <Folder Include="Controllers\" />
   </ItemGroup>
 
+  <ItemGroup>
+    <ProjectReference Include="..\OMS_Infrastructure\OMS_Infrastructure.csproj" />
+    <ProjectReference Include="..\OSM_Application\OMS_Application.csproj" />
+  </ItemGroup>
+
 </Project>
