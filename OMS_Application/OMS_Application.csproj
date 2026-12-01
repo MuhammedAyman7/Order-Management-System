@@ -10,4 +10,14 @@
     <ProjectReference Include="..\OMS_Domain\OMS_Domain.csproj" />
   </ItemGroup>
 
+  <ItemGroup>
+    <Folder Include="DTO\" />
+    <Folder Include="Feature\Products\DTO\" />
+    <Folder Include="Feature\Products\Queries\" />
+  </ItemGroup>
+
+  <ItemGroup>
+    <PackageReference Include="MediatR" Version="12.0.1" />
+  </ItemGroup>
+
 </Project>
