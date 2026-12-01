@@ -1,4 +1,5 @@
 using Microsoft.EntityFrameworkCore;
+using OMS_Application.Feature.Products.Commands.CreateProduct;
 using OMS_Application.Interface;
 using OMS_Infrastructure.Context;
 using OMS_Infrastructure.Repositories;
@@ -16,6 +17,11 @@ builder.Services.AddDbContext<AppDbContext>(options =>
 
 builder.Services.AddScoped(typeof(IRepository<>), typeof(Repository<>));
 builder.Services.AddScoped<IUnitOfWork, UnitOfWork>();
+
+
+builder.Services.AddMediatR(cfg =>
+    cfg.RegisterServicesFromAssembly(typeof(CreateProductCommand).Assembly));
+
 var app = builder.Build();
 
 // Configure the HTTP request pipeline.

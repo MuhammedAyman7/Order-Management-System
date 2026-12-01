@@ -4,3 +4,16 @@ GET {{Order_Management_System_HostAddress}}/health/
 Accept: application/json
 
 ###
+
+
+
+POST {{Order_Management_System_HostAddress}}/api/products
+Content-Type: application/json
+
+{
+  "name": "Test Product",
+  "description": "First product",
+  "price": 9.99,
+  "stockQuantity": 10
+}
+
