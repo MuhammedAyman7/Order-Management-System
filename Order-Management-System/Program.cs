@@ -1,6 +1,9 @@
+using Microsoft.AspNetCore.Mvc;
 using Microsoft.EntityFrameworkCore;
+using OMS_Application.Common;
 using OMS_Application.Feature.Products.Commands.CreateProduct;
 using OMS_Application.Interface;
+using OMS_Domain.Enums;
 using OMS_Infrastructure.Context;
 using OMS_Infrastructure.Repositories;
 
@@ -8,8 +11,25 @@ var builder = WebApplication.CreateBuilder(args);
 
 // Add services to the container.
 
-builder.Services.AddControllers();
-// Learn more about configuring OpenAPI at https://aka.ms/aspnet/openapi
+
+builder.Services.AddControllers()
+    .ConfigureApiBehaviorOptions(options =>
+    {
+        options.InvalidModelStateResponseFactory = context =>
+        {
+            var errors = context.ModelState.Values
+                .SelectMany(v => v.Errors)
+                .Select(e => e.ErrorMessage)
+                .ToList();
+
+            return new BadRequestObjectResult(new ResultResponse<object>
+            {
+                StatusCode = AppStatusCodesEnum.InvalidData,
+                Message = "Invalid data",
+                Errors = errors
+            });
+        };
+    });
 builder.Services.AddOpenApi();
 
 builder.Services.AddDbContext<AppDbContext>(options =>
