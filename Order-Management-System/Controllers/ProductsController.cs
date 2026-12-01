@@ -2,7 +2,11 @@
 using Microsoft.AspNetCore.Http;
 using Microsoft.AspNetCore.Http.HttpResults;
 using Microsoft.AspNetCore.Mvc;
+using OMS_Application.Common;
 using OMS_Application.Feature.Products.Commands.CreateProduct;
+using OMS_Application.Feature.Products.Queries.GetProductById;
+using OMS_Domain.Entities;
+using OMS_Domain.Enums;
 
 namespace Order_Management_System.Controllers
 {
@@ -16,14 +20,37 @@ namespace Order_Management_System.Controllers
             _mediator = mediator;
         }
 
+        private IActionResult MapResponse<T>(ResultResponse<T> result) 
+        {
+            return result.StatusCode switch
+            {
+                AppStatusCodesEnum.Success => Ok(result),
+                AppStatusCodesEnum.Created => CreatedAtAction(nameof(Get), new { id = result.Data },     result),
+                AppStatusCodesEnum.InvalidData => BadRequest(result),
+                AppStatusCodesEnum.NotFound => NotFound(result),
+                _ => StatusCode(500, result)
+            };
+        }
+
         [HttpPost]
         public async Task<IActionResult> Post(CreateProductCommand createProductCommand)
         {
             var result = await _mediator.Send(createProductCommand);
-            return Ok(result);
+            return MapResponse(result);
         }
 
-
+        [HttpGet("{id}")]
+        public async Task<IActionResult> Get(int id)
+        {
+            if(!ModelState.IsValid)
+            {
+                return MapResponse(new ResultResponse<int> {
+                    StatusCode =AppStatusCodesEnum.InvalidData,
+                    Message = "Invalid Data" });
+            }
+            var result = await _mediator.Send(new GetProductByIdQuery(id));
+            return MapResponse(result);
+        }
 
 
     }

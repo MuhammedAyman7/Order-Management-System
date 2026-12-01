@@ -6,6 +6,11 @@ Accept: application/json
 ###
 
 
+GET {{Order_Management_System_HostAddress}}/api/products/abc/
+Accept: application/json
+
+###
+
 
 POST {{Order_Management_System_HostAddress}}/api/products
 Content-Type: application/json
