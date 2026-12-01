@@ -1,6 +1,5 @@
 ﻿using Moq;
 using OMS_Application.Feature.Products.Commands.CreateProduct;
-using OMS_Application.Feature.Products.Commands.CreateProduct.Handler;
 using OMS_Application.Interface;
 using OMS_Domain.Entities;
 using System;
@@ -21,14 +20,24 @@ namespace Order_Management_System.Tests
             // Arrange
             var mockProduct = new Mock<IRepository<Product>>();
             var mockUnitOfWork = new Mock<IUnitOfWork>();
-            // Act
+            Product? captured = null;
+            mockProduct.Setup(x => x.AddAsync(It.IsAny<Product>()))
+                       .Callback<Product>(p => captured = p)
+                       .Returns(Task.CompletedTask);
+            
 
             var command = new CreateProductCommand { Name = "Test", Price = 9.99m, StockQuantity = 10 };
             var handler = new CreateProductCommandHandler(mockProduct.Object, mockUnitOfWork.Object);
-            await handler.Handle(command, CancellationToken.None);  
 
+            // Act
+            await handler.Handle(command, CancellationToken.None);
+
+       
             // Assert
-
+            Assert.Equal(command.Name,captured.Name);
+            Assert.Equal(command.Description,captured.Description);
+            Assert.Equal(command.Price, captured.Price);
+            Assert.Equal(command.StockQuantity, captured.Stock);
             mockProduct.Verify(x => x.AddAsync(It.IsAny<Product>()), Times.Once);
             mockUnitOfWork.Verify(x => x.SaveChangesAsync(), Times.Once);
 
