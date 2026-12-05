@@ -4,6 +4,7 @@ using Microsoft.AspNetCore.Http.HttpResults;
 using Microsoft.AspNetCore.Mvc;
 using OMS_Application.Common;
 using OMS_Application.Feature.Products.Commands.CreateProduct;
+using OMS_Application.Feature.Products.Commands.UpdateProduct;
 using OMS_Application.Feature.Products.Queries.GetProductById;
 using OMS_Domain.Entities;
 using OMS_Domain.Enums;
@@ -36,6 +37,15 @@ namespace Order_Management_System.Controllers
         public async Task<IActionResult> Post(CreateProductCommand createProductCommand)
         {
             var result = await _mediator.Send(createProductCommand);
+            return MapResponse(result);
+        }
+
+        [HttpPut("{Id}")]
+        public async Task<IActionResult> Put(int Id , UpdateProductCommand updateProduct)
+        {
+            updateProduct.Id = Id;
+
+            var result = await _mediator.Send(updateProduct);
             return MapResponse(result);
         }
 
