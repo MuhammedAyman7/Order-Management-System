@@ -23,20 +23,5 @@ namespace OMS_Infrastructure.Context
             modelBuilder.ApplyConfigurationsFromAssembly(typeof(AppDbContext).Assembly);
 
         }
-        public override Task<int> SaveChangesAsync(CancellationToken cancellationToken = default)
-        {
-            var now = DateTime.UtcNow;
-
-            foreach (var entry in ChangeTracker.Entries<Product>())
-            {
-                if (entry.State == EntityState.Added)
-                    entry.Entity.CreatedAt = now;
-
-                if (entry.State == EntityState.Modified)
-                    entry.Entity.UpdatedAt = now;
-            }
-
-            return base.SaveChangesAsync(cancellationToken);
-        }
     }
 }
