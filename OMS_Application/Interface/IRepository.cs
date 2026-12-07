@@ -1,6 +1,10 @@
-﻿using System;
+﻿using OMS_Application.Common;
+using OMS_Application.DTO;
+using OMS_Application.Feature.Products.Queries.GetProductPaged;
+using System;
 using System.Collections.Generic;
 using System.Linq;
+using System.Linq.Expressions;
 using System.Text;
 using System.Threading.Tasks;
 
@@ -13,5 +17,6 @@ namespace OMS_Application.Interface
         Task AddAsync(T entity);
         void Update(T entity);
         void Delete(T entity);
+        Task<PagedResponse<T>> GetPagedAsync(PagedRequest pagedRequest, Expression<Func<T,bool>>? filter = null);
     }
 }

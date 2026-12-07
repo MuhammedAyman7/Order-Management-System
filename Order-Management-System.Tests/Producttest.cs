@@ -1,11 +1,15 @@
 ﻿using Moq;
+using OMS_Application.Common;
+using OMS_Application.DTO;
 using OMS_Application.Feature.Products.Commands.CreateProduct;
 using OMS_Application.Feature.Products.Commands.DeleteProduct;
 using OMS_Application.Feature.Products.Commands.UpdateProduct;
 using OMS_Application.Feature.Products.Queries.GetProductById;
+using OMS_Application.Feature.Products.Queries.GetProductPaged;
 using OMS_Application.Interface;
 using OMS_Domain.Entities;
 using OMS_Domain.Enums;
+using System.Linq.Expressions;
 using System.Threading;
 using System.Threading.Tasks;
 using Xunit;
@@ -195,6 +199,59 @@ namespace Order_Management_System.Tests
             Assert.Equal(AppStatusCodesEnum.NotFound, result.StatusCode);
             mockUnitOfWork.Verify(x => x.SaveChangesAsync(), Times.Never);
         }
+        [Fact]
+        public async Task Handle_ValidQuery_ReturnsPagedProducts()
+        {
+            // Arrange
+            var mockRepo = new Mock<IRepository<Product>>();
+            var paged = new PagedResponse<Product>
+            {
+                Items = new List<Product>
+        {
+            new Product { Id = 1, Name = "A", Price = 1m, Stock = 1 },
+            new Product { Id = 2, Name = "B", Price = 2m, Stock = 2 }
+        },
+                Page = 1,
+                PageSize = 2,
+                TotalCount = 2
+            };
+            mockRepo.Setup(x => x.GetPagedAsync(It.IsAny<PagedRequest>(), It.IsAny<Expression<Func<Product, bool>>>()))
+                    .ReturnsAsync(paged);
+
+            var handler = new GetProductPagedQueryHandler(mockRepo.Object);
+
+            // Act
+            var result = await handler.Handle(
+                new GetProductPagedQuery(new PagedRequest { Page = 1, PageSize = 2 }),
+                CancellationToken.None);
+
+            // Assert
+            Assert.Equal(AppStatusCodesEnum.Success, result.StatusCode);
+            Assert.Equal(2, result.Data.Items.Count);
+            Assert.Equal(2, result.Data.TotalCount);
+        }
+
+        [Fact]
+        public async Task Handle_PageSizeAboveMax_ClampsTo50()
+        {
+            // Arrange
+            var mockRepo = new Mock<IRepository<Product>>();
+            mockRepo.Setup(x => x.GetPagedAsync(It.IsAny<PagedRequest>(), It.IsAny<Expression<Func<Product, bool>>>()))
+                    .ReturnsAsync(new PagedResponse<Product>());
+
+            var handler = new GetProductPagedQueryHandler(mockRepo.Object);
+
+            // Act
+            await handler.Handle(
+                new GetProductPagedQuery(new PagedRequest { Page = 1, PageSize = 1000 }),
+                CancellationToken.None);
+
+            // Assert
+            mockRepo.Verify(x => x.GetPagedAsync(
+                It.Is<PagedRequest>(r => r.PageSize == 50),
+                It.IsAny<Expression<Func<Product, bool>>>()), Times.Once);
+        }
+
 
     }
 }
