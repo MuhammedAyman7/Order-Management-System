@@ -118,7 +118,7 @@ namespace Order_Management_System.Tests
             Assert.Equal(command.Name, existing.Name);
             Assert.Equal(command.Price, existing.Price);
             Assert.Equal(command.StockQuantity, existing.Stock);
-            mockRepo.Verify(x => x.Update(It.IsAny<Product>()), Times.Once);
+            mockRepo.Verify(x => x.Update(It.IsAny<Product>()), Times.Never);
             mockUnitOfWork.Verify(x => x.SaveChangesAsync(), Times.Once);
         }
 

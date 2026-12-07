@@ -27,7 +27,9 @@ namespace OMS_Application.Feature.Products.Commands.UpdateProduct
         {
             var product = await _productRepository.GetByIdAsync(request.Id);
 
-            if (product == null) {
+
+            if (product == null || product.IsDeleted)
+            {
                 return ResultResponse<ProductDto>.NotFound("Product not found");
             }
 
@@ -36,9 +38,7 @@ namespace OMS_Application.Feature.Products.Commands.UpdateProduct
             product.Price = request.Price;
             product.Stock = request.StockQuantity;
             product.UpdatedAt = DateTime.UtcNow;
-            
-             _productRepository.Update(product);
-            
+                        
             await _unitOfWork.SaveChangesAsync();
 
             var result = new ProductDto
