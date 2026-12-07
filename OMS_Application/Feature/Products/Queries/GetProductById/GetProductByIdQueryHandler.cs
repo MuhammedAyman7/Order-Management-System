@@ -25,7 +25,7 @@ namespace OMS_Application.Feature.Products.Queries.GetProductById
         {
             var product = await _productRepository.GetByIdAsync(request.Id);
 
-            if (product == null)
+            if (product == null || product.IsDeleted)
             {
                 return ResultResponse<ProductDto>.NotFound("not found");
             }

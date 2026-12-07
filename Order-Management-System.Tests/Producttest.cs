@@ -1,5 +1,6 @@
 ﻿using Moq;
 using OMS_Application.Feature.Products.Commands.CreateProduct;
+using OMS_Application.Feature.Products.Commands.DeleteProduct;
 using OMS_Application.Feature.Products.Commands.UpdateProduct;
 using OMS_Application.Feature.Products.Queries.GetProductById;
 using OMS_Application.Interface;
@@ -143,6 +144,52 @@ namespace Order_Management_System.Tests
 
             // Act
             var result = await handler.Handle(command, CancellationToken.None);
+
+            // Assert
+            Assert.Equal(AppStatusCodesEnum.NotFound, result.StatusCode);
+            mockUnitOfWork.Verify(x => x.SaveChangesAsync(), Times.Never);
+        }
+
+        [Fact]
+        public async Task Handle_ValidCommand_SoftDeletesProductAndSavesOnce()
+        {
+            // Arrange
+            var mockRepo = new Mock<IRepository<Product>>();
+            var mockUnitOfWork = new Mock<IUnitOfWork>();
+            var existing = new Product { Id = 3, Name = "Old", Price = 1m, Stock = 1 };
+            mockRepo.Setup(x => x.GetByIdAsync(3)).ReturnsAsync(existing);
+            var handler = new DeleteProductCommandHandler(mockRepo.Object, mockUnitOfWork.Object);
+
+            // Act
+            var result = await handler.Handle(new DeleteProductCommand(3), CancellationToken.None);
+
+            // Assert
+            Assert.Equal(AppStatusCodesEnum.Success, result.StatusCode);
+            Assert.True(existing.IsDeleted);
+            Assert.NotNull(existing.DeletedAt);
+            mockUnitOfWork.Verify(x => x.SaveChangesAsync(), Times.Once);
+        }
+
+        [Fact]
+        public async Task Handle_AlreadyDeletedProduct_ReturnsNotFound_AndDoesNotSave()
+        {
+            // Arrange
+            var mockRepo = new Mock<IRepository<Product>>();
+            var mockUnitOfWork = new Mock<IUnitOfWork>();
+            var existing = new Product
+            {
+                Id = 3,
+                Name = "Old",
+                Price = 1m,
+                Stock = 1,
+                IsDeleted = true,
+                DeletedAt = DateTime.UtcNow
+            };
+            mockRepo.Setup(x => x.GetByIdAsync(3)).ReturnsAsync(existing);
+            var handler = new DeleteProductCommandHandler(mockRepo.Object, mockUnitOfWork.Object);
+
+            // Act
+            var result = await handler.Handle(new DeleteProductCommand(3), CancellationToken.None);
 
             // Assert
             Assert.Equal(AppStatusCodesEnum.NotFound, result.StatusCode);

@@ -7,6 +7,12 @@
   </PropertyGroup>
 
   <ItemGroup>
+    <Compile Remove="Feature\Products\Commands\NewFolder\**" />
+    <EmbeddedResource Remove="Feature\Products\Commands\NewFolder\**" />
+    <None Remove="Feature\Products\Commands\NewFolder\**" />
+  </ItemGroup>
+
+  <ItemGroup>
     <ProjectReference Include="..\OMS_Domain\OMS_Domain.csproj" />
   </ItemGroup>
 
