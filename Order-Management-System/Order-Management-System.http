@@ -4,3 +4,45 @@ GET {{Order_Management_System_HostAddress}}/health/
 Accept: application/json
 
 ###
+
+
+GET {{Order_Management_System_HostAddress}}/api/products/abc/
+Accept: application/json
+
+###
+
+
+POST {{Order_Management_System_HostAddress}}/api/products
+Content-Type: application/json
+
+{
+  "name": "",
+  "description": "First product",
+  "price": 0.99,
+  "stockQuantity": 10
+}
+
+###
+
+PUT {{Order_Management_System_HostAddress}}/api/products/1
+Content-Type: application/json
+
+{
+  "name": "",
+  "description": "First",
+  "price": 0.99,
+  "stockQuantity": 15
+}
+
+
+
+### Get products - page 1
+GET {{Order_Management_System_HostAddress}}/api/products?page=1&pageSize=2
+
+### Get products - page 2
+GET {{Order_Management_System_HostAddress}}/api/products?page=2&pageSize=2
+
+### Get products - bad pageSize (should clamp to 50)
+GET {{Order_Management_System_HostAddress}}/api/products?page=1&pageSize=1000
+
+

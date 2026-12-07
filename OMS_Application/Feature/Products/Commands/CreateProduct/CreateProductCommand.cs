@@ -1,17 +1,24 @@
-﻿using System;
+﻿using MediatR;
+using OMS_Application.Common;
+using OMS_Application.DTO;
+using System;
 using System.Collections.Generic;
+using System.ComponentModel.DataAnnotations;
 using System.Linq;
 using System.Text;
 using System.Threading.Tasks;
-using MediatR;
 
 namespace OMS_Application.Feature.Products.Commands.CreateProduct
 {
-    public class CreateProductCommand : IRequest<int>
+    public class CreateProductCommand : IRequest<ResultResponse<int>>
     {
+        [Required]
+        [StringLength(100)]
         public required string Name { get; set; }
         public string? Description { get; set; }
+        [Range(typeof(decimal), "0.01", "999999.99")]
         public required decimal Price { get; set; }
+        [Range(0, int.MaxValue)]
         public required int StockQuantity { get; set; }
     }
 }

@@ -1,9 +1,12 @@
 ﻿using Microsoft.EntityFrameworkCore;
+using OMS_Application.Common;
+using OMS_Application.DTO;
 using OMS_Application.Interface;
 using OMS_Infrastructure.Context;
 using System;
 using System.Collections.Generic;
 using System.Linq;
+using System.Linq.Expressions;
 using System.Text;
 using System.Threading.Tasks;
 
@@ -34,6 +37,30 @@ namespace OMS_Infrastructure.Repositories
         public async Task<T?> GetByIdAsync(int id)
         {
             return await _dbSet.FindAsync(id);  
+        }
+
+        public async Task<PagedResponse<T>> GetPagedAsync(PagedRequest pagedRequest, Expression<Func<T, bool>>? filter = null)
+        {
+            var query = _dbSet.AsNoTracking();
+
+            if(filter != null)
+                query = query.Where(filter);
+
+            var totalcount = await query.CountAsync();
+            
+            var item = await query
+                .Skip((pagedRequest.Page - 1) * pagedRequest.PageSize)
+                .Take(pagedRequest.PageSize).ToListAsync();
+
+            return new PagedResponse<T>
+            {
+                Items = item,
+                TotalCount = totalcount,
+                Page = pagedRequest.Page,
+                PageSize = pagedRequest.PageSize,
+            };
+
+               
         }
 
         public void Update(T entity)
