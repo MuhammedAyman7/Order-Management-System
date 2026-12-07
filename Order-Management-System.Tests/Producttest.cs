@@ -5,15 +5,9 @@ using OMS_Application.Feature.Products.Queries.GetProductById;
 using OMS_Application.Interface;
 using OMS_Domain.Entities;
 using OMS_Domain.Enums;
-using System;
-using System.Collections.Generic;
-using System.Linq;
-using System.Text;
 using System.Threading;
 using System.Threading.Tasks;
 using Xunit;
-using static Microsoft.EntityFrameworkCore.DbLoggerCategory;
-using static Microsoft.EntityFrameworkCore.DbLoggerCategory.Database;
 
 namespace Order_Management_System.Tests
 {
@@ -29,26 +23,25 @@ namespace Order_Management_System.Tests
             mockProduct.Setup(x => x.AddAsync(It.IsAny<Product>()))
                        .Callback<Product>(p => captured = p)
                        .Returns(Task.CompletedTask);
-            
 
             var command = new CreateProductCommand { Name = "Test", Price = 9.99m, StockQuantity = 10 };
             var handler = new CreateProductCommandHandler(mockProduct.Object, mockUnitOfWork.Object);
 
             // Act
-
             var result = await handler.Handle(command, CancellationToken.None);
 
-
             // Assert
+            Assert.NotNull(captured);
             Assert.Equal(AppStatusCodesEnum.Created, result.StatusCode);
-            Assert.Equal(command.Name,captured.Name);
-            Assert.Equal(command.Description,captured.Description);
+            Assert.Equal(command.Name, captured.Name);
+            Assert.Equal(command.Description, captured.Description);
             Assert.Equal(command.Price, captured.Price);
             Assert.Equal(command.StockQuantity, captured.Stock);
+            Assert.NotNull(captured.CreatedAt);
             mockProduct.Verify(x => x.AddAsync(It.IsAny<Product>()), Times.Once);
             mockUnitOfWork.Verify(x => x.SaveChangesAsync(), Times.Once);
-
         }
+
         [Fact]
         public async Task HandleValidQuaryGetProduct()
         {
@@ -64,15 +57,11 @@ namespace Order_Management_System.Tests
             var handler = new GetProductByIdQueryHandler(mockProduct.Object);
 
             //Act
-
             var result = await handler.Handle(query, CancellationToken.None);
 
             //Assert
-            Assert.Equal(AppStatusCodesEnum.Success , result.StatusCode);
+            Assert.Equal(AppStatusCodesEnum.Success, result.StatusCode);
             Assert.Equal(query.Id, result.Data.Id);
-
-
-
         }
 
         [Fact]
@@ -90,13 +79,11 @@ namespace Order_Management_System.Tests
             var handler = new GetProductByIdQueryHandler(mockProduct.Object);
 
             //Act
-
             var result = await handler.Handle(query, CancellationToken.None);
 
             //Assert
             Assert.Equal(AppStatusCodesEnum.NotFound, result.StatusCode);
         }
-
         [Fact]
         public async Task Handle_ValidCommand_UpdatesProductAndSavesOnce()
         {
@@ -118,34 +105,48 @@ namespace Order_Management_System.Tests
             Assert.Equal(command.Name, existing.Name);
             Assert.Equal(command.Price, existing.Price);
             Assert.Equal(command.StockQuantity, existing.Stock);
+            Assert.NotNull(existing.UpdatedAt);
             mockRepo.Verify(x => x.Update(It.IsAny<Product>()), Times.Never);
             mockUnitOfWork.Verify(x => x.SaveChangesAsync(), Times.Once);
         }
 
         [Fact]
-        public async Task Handle_inValidCommand_UpdateProductAndSavesOnce()
+        public async Task Handle_InvalidCommand_ReturnsNotFound_AndDoesNotSave()
         {
             // Arrange
             var mockProduct = new Mock<IRepository<Product>>();
             var mockUnitOfWork = new Mock<IUnitOfWork>();
-            Product? captured = null;
-            var existing = new Product { Id = 3, Name = "MMMM", Price = 9.99m, Stock = 10 };
-
-            mockProduct.Setup(x => x.GetByIdAsync(existing.Id)).ReturnsAsync(existing);
+            mockProduct.Setup(x => x.GetByIdAsync(It.IsAny<int>())).ReturnsAsync((Product?)null);
 
             var command = new UpdateProductCommand { Id = 9, Name = "MMMM", Price = 9.99m, StockQuantity = 10 };
             var handler = new UpdateProductCommandHandler(mockProduct.Object, mockUnitOfWork.Object);
 
             // Act
-
             var result = await handler.Handle(command, CancellationToken.None);
-
 
             // Assert
             Assert.Equal(AppStatusCodesEnum.NotFound, result.StatusCode);
             mockProduct.Verify(x => x.Update(It.IsAny<Product>()), Times.Never);
             mockUnitOfWork.Verify(x => x.SaveChangesAsync(), Times.Never);
+        }
 
+        [Fact]
+        public async Task Handle_DeletedProduct_ReturnsNotFound_AndDoesNotSave()
+        {
+            // Arrange
+            var mockRepo = new Mock<IRepository<Product>>();
+            var mockUnitOfWork = new Mock<IUnitOfWork>();
+            var existing = new Product { Id = 3, Name = "Old", Price = 1m, Stock = 1, IsDeleted = true };
+            mockRepo.Setup(x => x.GetByIdAsync(3)).ReturnsAsync(existing);
+            var command = new UpdateProductCommand { Id = 3, Name = "New", Price = 2m, StockQuantity = 5 };
+            var handler = new UpdateProductCommandHandler(mockRepo.Object, mockUnitOfWork.Object);
+
+            // Act
+            var result = await handler.Handle(command, CancellationToken.None);
+
+            // Assert
+            Assert.Equal(AppStatusCodesEnum.NotFound, result.StatusCode);
+            mockUnitOfWork.Verify(x => x.SaveChangesAsync(), Times.Never);
         }
 
     }
