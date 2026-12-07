@@ -28,7 +28,8 @@ namespace OMS_Application.Feature.Products.Commands.CreateProduct
                 Name = request.Name,
                 Description = request.Description,
                 Price = request.Price,
-                Stock = request.StockQuantity
+                Stock = request.StockQuantity,
+                CreatedAt = DateTime.UtcNow,
             };
 
             await _productRepository.AddAsync(product);

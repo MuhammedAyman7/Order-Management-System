@@ -35,6 +35,7 @@ namespace OMS_Application.Feature.Products.Commands.UpdateProduct
             product.Description = request.Description;
             product.Price = request.Price;
             product.Stock = request.StockQuantity;
+            product.UpdatedAt = DateTime.UtcNow;
             
              _productRepository.Update(product);
             

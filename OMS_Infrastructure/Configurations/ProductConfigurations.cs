@@ -19,6 +19,8 @@ namespace OMS_Infrastructure.Configurations
             builder.Property(p => p.Price).HasColumnType("decimal(18,2)");
             builder.Property(p => p.Stock).IsRequired();
             builder.Property(p => p.RowVersion).IsRowVersion();
+            builder.Property(p => p.IsDeleted).HasDefaultValue(false);
+            builder.Property(p => p.CreatedAt).HasDefaultValueSql("SYSUTCDATETIME()");
         }
     }
 }
