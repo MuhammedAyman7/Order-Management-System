@@ -253,5 +253,79 @@ namespace Order_Management_System.Tests
         }
 
 
+
+        [Fact]
+        public async Task Handle_PageBelowOne_ClampsTo1()
+        {
+            // Arrange
+            var mockRepo = new Mock<IRepository<Product>>();
+            mockRepo.Setup(x => x.GetPagedAsync(It.IsAny<PagedRequest>(), It.IsAny<Expression<Func<Product, bool>>>()))
+                    .ReturnsAsync(new PagedResponse<Product>());
+
+            var handler = new GetProductPagedQueryHandler(mockRepo.Object);
+
+            // Act
+            await handler.Handle(
+                new GetProductPagedQuery(new PagedRequest { Page = 0, PageSize = 10 }),
+                CancellationToken.None);
+
+            // Assert
+            mockRepo.Verify(x => x.GetPagedAsync(
+                It.Is<PagedRequest>(r => r.Page == 1),
+                It.IsAny<Expression<Func<Product, bool>>>()), Times.Once);
+        }
+
+        [Fact]
+        public async Task Handle_PageSizeBelowOne_DefaultsTo10()
+        {
+            // Arrange
+            var mockRepo = new Mock<IRepository<Product>>();
+            mockRepo.Setup(x => x.GetPagedAsync(It.IsAny<PagedRequest>(), It.IsAny<Expression<Func<Product, bool>>>()))
+                    .ReturnsAsync(new PagedResponse<Product>());
+
+            var handler = new GetProductPagedQueryHandler(mockRepo.Object);
+
+            // Act
+            await handler.Handle(
+                new GetProductPagedQuery(new PagedRequest { Page = 1, PageSize = 0 }),
+                CancellationToken.None);
+
+            // Assert
+            mockRepo.Verify(x => x.GetPagedAsync(
+                It.Is<PagedRequest>(r => r.PageSize == 10),
+                It.IsAny<Expression<Func<Product, bool>>>()), Times.Once);
+        }
+
+        [Fact]
+        public async Task Handle_PageAboveMax_ClampsTo10000()
+        {
+            // Arrange
+            var mockRepo = new Mock<IRepository<Product>>();
+            mockRepo.Setup(x => x.GetPagedAsync(It.IsAny<PagedRequest>(), It.IsAny<Expression<Func<Product, bool>>>()))
+                    .ReturnsAsync(new PagedResponse<Product>());
+
+            var handler = new GetProductPagedQueryHandler(mockRepo.Object);
+
+            // Act
+            await handler.Handle(
+                new GetProductPagedQuery(new PagedRequest { Page = 999999999, PageSize = 10 }),
+                CancellationToken.None);
+
+            // Assert
+            mockRepo.Verify(x => x.GetPagedAsync(
+                It.Is<PagedRequest>(r => r.Page == 10_000),
+                It.IsAny<Expression<Func<Product, bool>>>()), Times.Once);
+        }
+
+        [Fact]
+        public void TotalPages_PageSizeZero_ReturnsZero()
+        {
+            var response = new PagedResponse<Product> { TotalCount = 10, PageSize = 0 };
+
+            Assert.Equal(0, response.TotalPages);
+        }
+
+
+
     }
 }
