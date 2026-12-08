@@ -18,8 +18,10 @@ namespace OMS_Infrastructure.Configurations
             builder.Property(u => u.Email).IsRequired().HasMaxLength(100);
             builder.Property(u => u.PasswordHash).IsRequired();
             builder.Property(u => u.Role).IsRequired();
+            builder.Property(u => u.CreatedAt).HasDefaultValueSql("SYSUTCDATETIME()");
             builder.HasIndex(u => u.Email).IsUnique();
             builder.HasIndex(u => u.Username).IsUnique();
+
 
         }
     }

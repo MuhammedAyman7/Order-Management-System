@@ -16,3 +16,7 @@ A running glossary of backend terms learned while building this project. Each te
 | Pessimistic concurrency | Lock the row while you work so nobody else can change it until you finish. |
 | RowVersion | A column the database changes on every update, which EF Core uses to detect that a row changed since you read it. |
 | Pull Request (PR) | A request to merge your branch into another branch, where others can review the changes first. |
+| BaseEntity | An abstract base class that holds the columns every entity shares (`Id`, `CreatedAt`, `UpdatedAt`, `IsDeleted`, `DeletedAt`), so each entity inherits them instead of repeating them. |
+| Generic constraint (`where T : BaseEntity`) | A rule on a type parameter that promises T is an entity with an `Id`, so the compiler lets a generic repository write a key selector for ordering; without it the repository cannot know the shape of the entity at all. |
+| Deterministic ordering | An `ORDER BY` before `Skip` and `Take`, because without it the database is free to return rows in any order, so the same row can appear on two pages or be missed, and the bug only shows once the table grows. |
+| Offset pagination | `page` and `pageSize` translated into `Skip` and `Take`; `page` is unbounded so the skip arithmetic can overflow, and total pages must guard against a page size of zero. Keyset pagination is the alternative when offset gets slow on deep pages. |
