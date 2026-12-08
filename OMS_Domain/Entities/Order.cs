@@ -1,4 +1,5 @@
-﻿using OMS_Domain.Enums;
+﻿using OMS_Domain.Entities.Base;
+using OMS_Domain.Enums;
 using System;
 using System.Collections.Generic;
 using System.Diagnostics.Contracts;
@@ -8,9 +9,8 @@ using System.Threading.Tasks;
 
 namespace OMS_Domain.Entities
 {
-    public class Order
+    public class Order : BaseEntity
     {
-        public int Id { get; set; }
         public DateTime OrderDate { get; set; } = DateTime.UtcNow;
         public OrderStatus Status { get; set; } = OrderStatus.Pending;
         public decimal TotalAmount { get; set; }
