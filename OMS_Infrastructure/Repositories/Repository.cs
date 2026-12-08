@@ -2,6 +2,7 @@
 using OMS_Application.Common;
 using OMS_Application.DTO;
 using OMS_Application.Interface;
+using OMS_Domain.Entities.Base;
 using OMS_Infrastructure.Context;
 using System;
 using System.Collections.Generic;
@@ -12,7 +13,7 @@ using System.Threading.Tasks;
 
 namespace OMS_Infrastructure.Repositories
 {
-    public class Repository<T> : IRepository<T> where T : class
+    public class Repository<T> : IRepository<T> where T : BaseEntity
     {
         private readonly DbSet<T> _dbSet;
         public Repository(AppDbContext context)
@@ -39,15 +40,16 @@ namespace OMS_Infrastructure.Repositories
             return await _dbSet.FindAsync(id);  
         }
 
-        public async Task<PagedResponse<T>> GetPagedAsync(PagedRequest pagedRequest, Expression<Func<T, bool>>? filter = null)
+        public async Task<PagedResponse<T>> GetPagedAsync(PagedRequest pagedRequest, Expression<Func<T, bool>>? filter = null) 
         {
             var query = _dbSet.AsNoTracking();
 
             if(filter != null)
                 query = query.Where(filter);
 
-            var totalcount = await query.CountAsync();
+            var totalCount = await query.CountAsync();
             
+            query = query.OrderBy(e=> e.Id);
             var item = await query
                 .Skip((pagedRequest.Page - 1) * pagedRequest.PageSize)
                 .Take(pagedRequest.PageSize).ToListAsync();
@@ -55,7 +57,7 @@ namespace OMS_Infrastructure.Repositories
             return new PagedResponse<T>
             {
                 Items = item,
-                TotalCount = totalcount,
+                TotalCount = totalCount,
                 Page = pagedRequest.Page,
                 PageSize = pagedRequest.PageSize,
             };

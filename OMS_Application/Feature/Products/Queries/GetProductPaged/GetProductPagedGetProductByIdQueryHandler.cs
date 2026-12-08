@@ -25,8 +25,9 @@ namespace OMS_Application.Feature.Products.Queries.GetProductPaged
         {
 
             var paged = request.PagedRequest;
-            paged.Page = paged.Page < 1 ? 1 : paged.Page;
 
+            paged.Page = paged.Page < 1 ? 1 : Math.Min(paged.Page, 10_000);
+ 
             paged.PageSize = paged.PageSize < 1 ? 10 : Math.Min(paged.PageSize, 50);
 
             var Result = await _productRepository.GetPagedAsync(request.PagedRequest, p => !p.IsDeleted);
