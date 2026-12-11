@@ -18,6 +18,7 @@ namespace OMS_Infrastructure.Configurations
             builder.Property(o => o.TotalAmount).HasColumnType("decimal(18,2)");
             builder.Property(o => o.Status).IsRequired();
             builder.Property(o => o.CreatedAt).HasDefaultValueSql("SYSUTCDATETIME()");
+            builder.Property(o => o.ShippingAddress).IsRequired().HasMaxLength(500);
             builder.HasMany(o => o.OrderItems)
                    .WithOne(oi => oi.Order)
                    .HasForeignKey(oi => oi.OrderId)
