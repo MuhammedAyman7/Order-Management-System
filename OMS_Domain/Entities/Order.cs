@@ -17,6 +17,7 @@ namespace OMS_Domain.Entities
         public List<OrderItem> OrderItems { get; set; } = new List<OrderItem>();
         public int UserId { get; set; }
         public User User { get; set; } = null!;
+        public string ShippingAddress { get; set; } = null!;
 
     }
 }
