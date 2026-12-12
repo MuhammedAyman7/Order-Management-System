@@ -46,3 +46,40 @@ GET {{Order_Management_System_HostAddress}}/api/products?page=2&pageSize=2
 GET {{Order_Management_System_HostAddress}}/api/products?page=1&pageSize=1000
 
 
+### Create user
+POST {{Order_Management_System_HostAddress}}/api/Users
+Content-Type: application/json
+
+{
+  "fullName": "Muhammed Ayman",
+  "username": "muhammed",
+  "email": "muhammed@test.com",
+  "password": "Passw0rd!",
+  "phone": "01012345678",
+  "address": "Cairo"
+}
+
+### Create user again (409)
+POST {{Order_Management_System_HostAddress}}/api/Users
+Content-Type: application/json
+
+{
+  "fullName": "Muhammed Ayman",
+  "username": "muhammed",
+  "email": "muhammed@test.com",
+  "password": "Passw0rd!",
+  "phone": "01012345678",
+  "address": "Cairo"
+}
+
+### Create user with short password (400)
+POST {{Order_Management_System_HostAddress}}/api/Users
+Content-Type: application/json
+
+{
+  "fullName": "Test User",
+  "username": "testuser",
+  "email": "test@test.com",
+  "password": "12345",
+  "phone": "01098765432"
+}

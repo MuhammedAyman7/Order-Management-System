@@ -18,6 +18,7 @@ namespace OMS_Application.Interface
         Task AddAsync(T entity);
         void Update(T entity);
         void Delete(T entity);
+        Task<bool> AnyAsync(Expression<Func<T, bool>> predicate, CancellationToken cancellationToken = default);
         Task<PagedResponse<T>> GetPagedAsync(PagedRequest pagedRequest, Expression<Func<T,bool>>? filter = null);
     }
 }

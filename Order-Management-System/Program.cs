@@ -1,8 +1,10 @@
+using Microsoft.AspNetCore.Identity;
 using Microsoft.AspNetCore.Mvc;
 using Microsoft.EntityFrameworkCore;
 using OMS_Application.Common;
 using OMS_Application.Feature.Products.Commands.CreateProduct;
 using OMS_Application.Interface;
+using OMS_Domain.Entities;
 using OMS_Domain.Enums;
 using OMS_Infrastructure.Context;
 using OMS_Infrastructure.Repositories;
@@ -41,6 +43,8 @@ builder.Services.AddScoped<IUnitOfWork, UnitOfWork>();
 
 builder.Services.AddMediatR(cfg =>
     cfg.RegisterServicesFromAssembly(typeof(CreateProductCommand).Assembly));
+
+builder.Services.AddScoped<IPasswordHasher<User>, PasswordHasher<User>>();
 
 var app = builder.Build();
 
