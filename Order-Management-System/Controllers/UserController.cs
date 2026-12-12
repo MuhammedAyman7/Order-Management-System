@@ -36,7 +36,6 @@ namespace Order_Management_System.Controllers
         [HttpPost]
         public async Task<IActionResult> Register(CreateUserCommand createUserCommand)
         {
-            createUserCommand.Role = UserRole.Customer;
             var result = await _mediator.Send(createUserCommand);
             return MapResponse(result);
         }
