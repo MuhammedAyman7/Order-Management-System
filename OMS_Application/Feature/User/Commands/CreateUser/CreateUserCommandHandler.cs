@@ -3,6 +3,7 @@ using Microsoft.AspNetCore.Identity;
 using OMS_Application.Common;
 using OMS_Application.Interface;
 using OMS_Domain.Entities;
+using OMS_Domain.Enums;
 using System;
 using System.Collections.Generic;
 using System.Linq;
@@ -43,7 +44,7 @@ namespace OMS_Application.Feature.Users.Commands.CreateUser
                 FullName = request.FullName,
                 Username = request.Username,
                 Email = request.Email,
-                Role = request.Role,
+                Role = UserRole.Customer,
                 Phone = request.Phone,
                 Address = request.Address,
                 CreatedAt = DateTime.UtcNow
@@ -58,7 +59,7 @@ namespace OMS_Application.Feature.Users.Commands.CreateUser
             return new ResultResponse<int>
             {
                 Data = newUser.Id,
-                StatusCode = OMS_Domain.Enums.AppStatusCodesEnum.Created
+                StatusCode = AppStatusCodesEnum.Created
 
             };
         }

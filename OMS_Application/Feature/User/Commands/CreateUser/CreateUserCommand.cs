@@ -26,7 +26,6 @@ namespace OMS_Application.Feature.Users.Commands.CreateUser
         [Required]
         [MinLength(8)]
         public required string Password { get; set; }
-        public  UserRole Role { get; set; }
         [Required]
         [StringLength(20, MinimumLength = 10)]
         public required string Phone { get; set; }
