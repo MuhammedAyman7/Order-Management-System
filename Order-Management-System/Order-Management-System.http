@@ -83,3 +83,10 @@ Content-Type: application/json
   "password": "12345",
   "phone": "01098765432"
 }
+
+
+### Get user by id (200)
+GET {{Order_Management_System_HostAddress}}/api/Users/1
+
+### Get user that does not exist (404)
+GET {{Order_Management_System_HostAddress}}/api/Users/9999

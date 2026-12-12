@@ -5,6 +5,7 @@ using Microsoft.AspNetCore.Mvc;
 using OMS_Application.Common;
 using OMS_Application.DTO;
 using OMS_Application.Feature.Users.Commands.CreateUser;
+using OMS_Application.Feature.Users.Queries.GetUserById;
 using OMS_Domain.Entities;
 using OMS_Domain.Enums;
 
@@ -34,25 +35,26 @@ namespace Order_Management_System.Controllers
         }
 
         [HttpPost]
-        public async Task<IActionResult> Register(CreateUserCommand createUserCommand)
+        public async Task<IActionResult> Register(GetUserByIdQuery createUserCommand)
         {
             var result = await _mediator.Send(createUserCommand);
             return MapResponse(result);
         }
-  [HttpPut("{Id}")]
+/*[HttpPut("{Id}")]
         public async Task<IActionResult> Put()
         {
 
             return Ok();
-        }
+        }*/
 
         [HttpGet("{id}")]
         public async Task<IActionResult> Get(int id)
         {
-            return Ok();
+            var result = await _mediator.Send(new GetUserByIdQuery(id));
+            return MapResponse(result);
         }
 
-        [HttpGet]
+    /*    [HttpGet]
         public async Task<IActionResult> GetAll([FromQuery] PagedRequest request)
         {
             return Ok();
@@ -62,6 +64,6 @@ namespace Order_Management_System.Controllers
         public async Task<IActionResult> Delete(int id)
         {
             return Ok();
-        }
+        }*/
     }
 }
