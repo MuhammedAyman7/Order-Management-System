@@ -35,7 +35,7 @@ namespace OMS_Application.Feature.Users.Commands.CreateUser
                 return new ResultResponse<int>
                 {
                     Data = 0,
-                    StatusCode = OMS_Domain.Enums.AppStatusCodesEnum.Conflict
+                    StatusCode = AppStatusCodesEnum.Conflict
                 };
             }
 
