@@ -13,6 +13,7 @@ namespace OMS_Domain.Enums
         NotFound,
         InvalidData,
         SomethingWentWrong,
-        Unauthorized
+        Unauthorized,
+        Conflict
     }
 }

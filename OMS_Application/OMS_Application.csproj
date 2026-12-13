@@ -1,4 +1,4 @@
-<Project Sdk="Microsoft.NET.Sdk">
+﻿<Project Sdk="Microsoft.NET.Sdk">
 
   <PropertyGroup>
     <TargetFramework>net9.0</TargetFramework>
@@ -6,22 +6,15 @@
     <Nullable>enable</Nullable>
   </PropertyGroup>
 
-  <ItemGroup>
-    <Compile Remove="Feature\Products\Commands\NewFolder\**" />
-    <EmbeddedResource Remove="Feature\Products\Commands\NewFolder\**" />
-    <None Remove="Feature\Products\Commands\NewFolder\**" />
-  </ItemGroup>
 
   <ItemGroup>
     <ProjectReference Include="..\OMS_Domain\OMS_Domain.csproj" />
   </ItemGroup>
 
   <ItemGroup>
-    <Folder Include="Feature\Products\DTO\" />
-  </ItemGroup>
-
-  <ItemGroup>
+    <PackageReference Include="AutoMapper" Version="17.0.0" />
     <PackageReference Include="MediatR" Version="12.0.1" />
+    <PackageReference Include="Microsoft.Extensions.Identity.Core" Version="9.0.23" />
   </ItemGroup>
 
 </Project>
