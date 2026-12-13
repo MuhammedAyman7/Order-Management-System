@@ -15,13 +15,13 @@ namespace Order_Management_System.Controllers
     [ApiController]
     public class UsersController : ControllerBase
     {
-        private readonly IMediator _mediator; 
+        private readonly IMediator _mediator;
         public UsersController(IMediator mediator)
         {
             _mediator = mediator;
         }
 
-        private IActionResult MapResponse<T>(ResultResponse<T> result) 
+        private IActionResult MapResponse<T>(ResultResponse<T> result)
         {
             return result.StatusCode switch
             {
@@ -35,7 +35,7 @@ namespace Order_Management_System.Controllers
         }
 
         [HttpPost]
-        public async Task<IActionResult> Register(GetUserByIdQuery createUserCommand)
+        public async Task<IActionResult> Register(CreateUserCommand createUserCommand)
         {
             var result = await _mediator.Send(createUserCommand);
             return MapResponse(result);
