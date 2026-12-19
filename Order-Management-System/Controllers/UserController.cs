@@ -1,4 +1,5 @@
-﻿using MediatR;
+﻿using Azure.Core;
+using MediatR;
 using Microsoft.AspNetCore.Http;
 using Microsoft.AspNetCore.Http.HttpResults;
 using Microsoft.AspNetCore.Mvc;
@@ -8,6 +9,7 @@ using OMS_Application.Feature.Users.Commands.CreateUser;
 using OMS_Application.Feature.Users.Queries.GetUserById;
 using OMS_Domain.Entities;
 using OMS_Domain.Enums;
+using System.Data;
 
 namespace Order_Management_System.Controllers
 {
@@ -37,9 +39,13 @@ namespace Order_Management_System.Controllers
         [HttpPost]
         public async Task<IActionResult> Register(CreateUserCommand createUserCommand)
         {
+            /*  if (!User.IsInRole("Admin"))
+                  createUserCommand.Role = UserRole.Customer;*/
+            createUserCommand.Role = UserRole.Customer;
             var result = await _mediator.Send(createUserCommand);
             return MapResponse(result);
         }
+         
 /*[HttpPut("{Id}")]
         public async Task<IActionResult> Put()
         {
