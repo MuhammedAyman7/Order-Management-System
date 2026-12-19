@@ -21,6 +21,7 @@ namespace OMS_Infrastructure.Configurations
             builder.Property(p => p.RowVersion).IsRowVersion();
             builder.Property(p => p.IsDeleted).HasDefaultValue(false);
             builder.Property(p => p.CreatedAt).HasDefaultValueSql("SYSUTCDATETIME()");
+            builder.Property(x => x.CreatedAt).HasConversion(v => v, v => DateTime.SpecifyKind(v, DateTimeKind.Utc));
         }
     }
 }

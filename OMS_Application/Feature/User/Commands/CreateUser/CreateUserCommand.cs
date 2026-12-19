@@ -31,6 +31,7 @@ namespace OMS_Application.Feature.Users.Commands.CreateUser
         public required string Phone { get; set; }
         [MaxLength(500)]
         public string? Address { get; set; } = null;
+        public UserRole? Role { get; set; }
 
     }
 }

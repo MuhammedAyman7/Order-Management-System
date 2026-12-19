@@ -27,14 +27,14 @@ namespace OMS_Application.Feature.Users.Commands.CreateUser
 
         public async Task<ResultResponse<int>> Handle(CreateUserCommand request, CancellationToken cancellationToken)
         {
-            var userExists = await _userRepository
-                .AnyAsync(x => x.Username == request.Username || x.Email == request.Email,cancellationToken);
+            var userExists = await _userRepository.FirstOrDefaultAsync(x => x.Username == request.Username || x.Email == request.Email,cancellationToken);
 
-            if (userExists)
+            if (userExists is not null)
             {
+                var message = userExists.Email.ToLower() == request.Email.ToLower() ? "Email is already registered": "Username is already taken";
                 return new ResultResponse<int>
                 {
-                    Data = 0,
+                    Message = message,
                     StatusCode = AppStatusCodesEnum.Conflict
                 };
             }
@@ -44,7 +44,7 @@ namespace OMS_Application.Feature.Users.Commands.CreateUser
                 FullName = request.FullName,
                 Username = request.Username,
                 Email = request.Email,
-                Role = UserRole.Customer,
+                Role = request.Role ?? UserRole.Customer,
                 Phone = request.Phone,
                 Address = request.Address,
                 CreatedAt = DateTime.UtcNow
