@@ -42,8 +42,7 @@ namespace Order_Management_System.Controllers
         [HttpPost]
         public async Task<IActionResult> Register(CreateUserCommand createUserCommand)
         {
-            /*  if (!User.IsInRole("Admin"))
-                  createUserCommand.Role = UserRole.Customer;*/
+            // TODO(auth): restrict role assignment to admins, customers always get Customer
             createUserCommand.Role = UserRole.Customer;
             var result = await _mediator.Send(createUserCommand);
             return MapResponse(result);
