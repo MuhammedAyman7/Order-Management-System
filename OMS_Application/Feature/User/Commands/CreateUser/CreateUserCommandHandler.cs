@@ -31,7 +31,9 @@ namespace OMS_Application.Feature.Users.Commands.CreateUser
 
             if (userExists is not null)
             {
-                var message = userExists.Email.ToLower() == request.Email.ToLower() ? "Email is already registered": "Username is already taken";
+                var message = string.Equals(userExists.Email, request.Email, StringComparison.OrdinalIgnoreCase)
+                    ? "Email is already registered"
+                    : "Username is already taken";
                 return new ResultResponse<int>
                 {
                     Message = message,
