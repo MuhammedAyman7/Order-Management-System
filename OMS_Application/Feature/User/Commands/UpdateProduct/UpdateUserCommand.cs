@@ -21,13 +21,13 @@ namespace OMS_Application.Feature.Users.Commands.UpdateProduct
         public string FullName { get; set; } = null!;
 
         [Required]
-        [MaxLength(20)]
+        [StringLength(20, MinimumLength = 11)]
         public string Phone { get; set; } = null!;
 
         [MaxLength(500)]
         public string? Address { get; set; }
 
-        [MinLength(6)]
+        [MinLength(8)]
         public string? Password { get; set; }
     }
 }
