@@ -9,6 +9,7 @@ using OMS_Application.Feature.Products.Commands.DeleteProduct;
 using OMS_Application.Feature.Products.Commands.UpdateProduct;
 using OMS_Application.Feature.Products.Queries.GetProductById;
 using OMS_Application.Feature.Products.Queries.GetProductPaged;
+using OMS_Application.Feature.Users.Commands.DeleteUser;
 using OMS_Domain.Entities;
 using OMS_Domain.Enums;
 
@@ -75,7 +76,7 @@ namespace Order_Management_System.Controllers
         [HttpDelete("{id}")]
         public async Task<IActionResult> Delete(int id)
         {
-            var result = await _mediator.Send(new DeleteProductCommand(id));
+            var result = await _mediator.Send(new DeleteUserCommand(id));
 
             if (result.StatusCode == AppStatusCodesEnum.Success)
                 return NoContent();
