@@ -19,6 +19,7 @@ namespace OMS_Infrastructure.Configurations
             builder.Property(u => u.PasswordHash).IsRequired();
             builder.Property(u => u.Role).IsRequired();
             builder.Property(u => u.CreatedAt).HasDefaultValueSql("SYSUTCDATETIME()");
+            builder.Property(x => x.CreatedAt).HasConversion(v => v, v => DateTime.SpecifyKind(v, DateTimeKind.Utc));
             builder.Property(u => u.Address).HasMaxLength(500);
             builder.Property(u => u.Phone).HasMaxLength(20).IsRequired();
             builder.Property(u => u.FullName).HasMaxLength(100).IsRequired();

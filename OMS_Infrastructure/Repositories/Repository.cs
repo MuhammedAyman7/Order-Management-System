@@ -74,5 +74,11 @@ namespace OMS_Infrastructure.Repositories
             return await _dbSet.AnyAsync(predicate, cancellationToken);
         }
 
+        public async Task<T?> FirstOrDefaultAsync(Expression<Func<T, bool>> predicate, CancellationToken cancellationToken = default)
+        {
+            return await _dbSet.FirstOrDefaultAsync(predicate, cancellationToken);
+        }
+
+
     }
 }

@@ -20,8 +20,8 @@ namespace Order_Management_System.Tests
             var mockRepo = new Mock<IRepository<User>>();
             var mockUow = new Mock<IUnitOfWork>();
             var mockHasher = new Mock<IPasswordHasher<User>>();
-            mockRepo.Setup(x => x.AnyAsync(It.IsAny<Expression<Func<User, bool>>>(), It.IsAny<CancellationToken>()))
-                    .ReturnsAsync(true);
+            mockRepo.Setup(x => x.FirstOrDefaultAsync(It.IsAny<Expression<Func<User, bool>>>(), It.IsAny<CancellationToken>()))
+                         .ReturnsAsync(new User { Id = 1, Username = "other", Email = "a@a.com" });
 
             var handler = new CreateUserCommandHandler(mockRepo.Object, mockUow.Object, mockHasher.Object);
             var command = new CreateUserCommand { FullName = "A", Username = "a", Email = "a@a.com", Password = "Passw0rd!", Phone = "01012345678" };
@@ -40,8 +40,8 @@ namespace Order_Management_System.Tests
             var mockUow = new Mock<IUnitOfWork>();
             var mockHasher = new Mock<IPasswordHasher<User>>();
             User? captured = null;
-            mockRepo.Setup(x => x.AnyAsync(It.IsAny<Expression<Func<User, bool>>>(), It.IsAny<CancellationToken>()))
-                    .ReturnsAsync(false);
+            mockRepo.Setup(x => x.FirstOrDefaultAsync(It.IsAny<Expression<Func<User, bool>>>(), It.IsAny<CancellationToken>()))
+               .ReturnsAsync((User?)null);
             mockRepo.Setup(x => x.AddAsync(It.IsAny<User>()))
                     .Callback<User>(u => captured = u)
                     .Returns(Task.CompletedTask);

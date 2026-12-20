@@ -19,6 +19,7 @@ namespace OMS_Infrastructure.Configurations
             builder.Property(o => o.Status).IsRequired();
             builder.Property(o => o.CreatedAt).HasDefaultValueSql("SYSUTCDATETIME()");
             builder.Property(o => o.ShippingAddress).IsRequired().HasMaxLength(500);
+            builder.Property(x => x.CreatedAt).HasConversion(v => v, v => DateTime.SpecifyKind(v, DateTimeKind.Utc));
             builder.HasMany(o => o.OrderItems)
                    .WithOne(oi => oi.Order)
                    .HasForeignKey(oi => oi.OrderId)

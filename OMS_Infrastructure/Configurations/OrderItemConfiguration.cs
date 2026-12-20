@@ -25,6 +25,7 @@ namespace OMS_Infrastructure.Configurations
                      .WithMany()
                      .HasForeignKey(oi => oi.ProductId)
                      .OnDelete(DeleteBehavior.Restrict); 
+
         }
     }
 }
