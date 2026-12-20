@@ -23,8 +23,9 @@ namespace OMS_Infrastructure.Configurations
             builder.Property(u => u.Address).HasMaxLength(500);
             builder.Property(u => u.Phone).HasMaxLength(20).IsRequired();
             builder.Property(u => u.FullName).HasMaxLength(100).IsRequired();
-            builder.HasIndex(u => u.Email).IsUnique();
-            builder.HasIndex(u => u.Username).IsUnique();
+            builder.HasIndex(u => u.Email).IsUnique().HasFilter("[IsDeleted] = 0");
+            builder.HasIndex(u => u.Username).IsUnique().HasFilter("[IsDeleted] = 0");
+
         }
     }
 }

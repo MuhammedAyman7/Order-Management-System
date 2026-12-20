@@ -27,8 +27,9 @@ namespace OMS_Application.Feature.Users.Commands.CreateUser
 
         public async Task<ResultResponse<int>> Handle(CreateUserCommand request, CancellationToken cancellationToken)
         {
-            var userExists = await _userRepository.FirstOrDefaultAsync(x => x.Username == request.Username || x.Email == request.Email,cancellationToken);
-
+            var userExists = await _userRepository.FirstOrDefaultAsync(
+                x => !x.IsDeleted && (x.Username == request.Username || x.Email == request.Email),
+                cancellationToken);
             if (userExists is not null)
             {
                 var message = string.Equals(userExists.Email, request.Email, StringComparison.OrdinalIgnoreCase)
