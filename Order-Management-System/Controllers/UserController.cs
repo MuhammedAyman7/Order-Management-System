@@ -5,8 +5,11 @@ using Microsoft.AspNetCore.Http.HttpResults;
 using Microsoft.AspNetCore.Mvc;
 using OMS_Application.Common;
 using OMS_Application.DTO;
+using OMS_Application.Feature.Users.Commands.UpdateProduct;
 using OMS_Application.Feature.Users.Commands.CreateUser;
+using OMS_Application.Feature.Users.Commands.DeleteUser;
 using OMS_Application.Feature.Users.Queries.GetUserById;
+using OMS_Application.Feature.Users.Queries.GetUsersPaged;
 using OMS_Domain.Entities;
 using OMS_Domain.Enums;
 using System.Data;
@@ -45,13 +48,14 @@ namespace Order_Management_System.Controllers
             var result = await _mediator.Send(createUserCommand);
             return MapResponse(result);
         }
-         
-/*[HttpPut("{Id}")]
-        public async Task<IActionResult> Put()
-        {
 
-            return Ok();
-        }*/
+        [HttpPut("{id}")]
+        public async Task<IActionResult> Update(int id, UpdateUserCommand command)
+        {
+            command.Id = id;
+            var result = await _mediator.Send(command);
+            return MapResponse(result);
+        }
 
         [HttpGet("{id}")]
         public async Task<IActionResult> Get(int id)
@@ -60,16 +64,22 @@ namespace Order_Management_System.Controllers
             return MapResponse(result);
         }
 
-    /*    [HttpGet]
+        [HttpGet]
         public async Task<IActionResult> GetAll([FromQuery] PagedRequest request)
         {
-            return Ok();
+            var result = await _mediator.Send(new GetUsersPagedQuery(request));
+            return MapResponse(result);
         }
 
         [HttpDelete("{id}")]
         public async Task<IActionResult> Delete(int id)
         {
-            return Ok();
-        }*/
+            var result = await _mediator.Send(new DeleteUserCommand(id));
+
+            if (result.StatusCode == AppStatusCodesEnum.Success)
+                return NoContent();
+
+            return MapResponse(result);
+        }
     }
 }
