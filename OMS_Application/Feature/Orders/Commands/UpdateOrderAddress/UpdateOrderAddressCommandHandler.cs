@@ -32,8 +32,9 @@ namespace OMS_Application.Feature.Orders.Commands.UpdateOrderAddress
 
         public async Task<ResultResponse<OrderDto>> Handle(UpdateOrderAddressCommand request, CancellationToken cancellationToken)
         {
-            var order = await _orderRepository.GetByIdAsync(
-                request.Id);
+            var order = await _orderRepository.GetByIdWithIncludesAsync(
+                        request.Id,
+                        q => q.Include(o => o.OrderItems).ThenInclude(i => i.Product));
 
             if (order == null)
             {

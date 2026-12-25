@@ -17,6 +17,7 @@ namespace OMS_Application.Feature.Orders.Commands.UpdateOrderAddress
         [JsonIgnore]
         public int Id { get; set; }
         [Required]
+        [MaxLength(500)]
         public string ShippingAddress { get; set; }
     }
 }
