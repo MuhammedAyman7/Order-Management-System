@@ -30,6 +30,7 @@ namespace Order_Management_System.Controllers
                 AppStatusCodesEnum.Created => CreatedAtAction(nameof(Get), new { id = createdId }, result),
                 AppStatusCodesEnum.InvalidData => BadRequest(result),
                 AppStatusCodesEnum.NotFound => NotFound(result),
+                AppStatusCodesEnum.Conflict => Conflict(result),
                 _ => StatusCode(500, result)
             };
         }
@@ -38,7 +39,7 @@ namespace Order_Management_System.Controllers
         public async Task<IActionResult> Post(CreateOrderCommand createOrderCommand)
         {
             var result = await _mediator.Send(createOrderCommand );
-            return MapResponse(result, result.Data.Id);
+            return MapResponse(result, result.Data?.Id);
         }
 
         [HttpGet("{id}")]

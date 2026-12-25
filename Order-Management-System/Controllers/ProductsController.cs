@@ -29,6 +29,7 @@ namespace Order_Management_System.Controllers
                 AppStatusCodesEnum.Created => CreatedAtAction(nameof(Get), new { id = result.Data },     result),
                 AppStatusCodesEnum.InvalidData => BadRequest(result),
                 AppStatusCodesEnum.NotFound => NotFound(result),
+                AppStatusCodesEnum.Conflict => Conflict(result),
                 _ => StatusCode(500, result)
             };
         }
