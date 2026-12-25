@@ -7,7 +7,7 @@ using System.Threading.Tasks;
 
 namespace OMS_Domain.Entities
 {
-    public class Product : BaseEntity
+    public class Product : SoftDeletableEntity
     {
         public string Name { get; set; } = string.Empty;
         public string? Description { get; set; }

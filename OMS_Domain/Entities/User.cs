@@ -8,7 +8,7 @@ using System.Threading.Tasks;
 
 namespace OMS_Domain.Entities
 {
-    public class User : BaseEntity
+    public class User : SoftDeletableEntity
     {
         public string FullName { get; set; } = null!;
         public string Username { get; set; } = null!;

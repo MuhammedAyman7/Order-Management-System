@@ -30,11 +30,6 @@ namespace OMS_Infrastructure.Repositories
             _dbSet.Remove(entity);
         }
 
-        public async Task<IEnumerable<T>> GetAllAsync()
-        {
-            return await _dbSet.ToListAsync();
-        }
-
         public async Task<T?> GetByIdAsync(int id)
         {
             return await _dbSet.FindAsync(id);  
@@ -77,6 +72,21 @@ namespace OMS_Infrastructure.Repositories
         public async Task<T?> FirstOrDefaultAsync(Expression<Func<T, bool>> predicate, CancellationToken cancellationToken = default)
         {
             return await _dbSet.FirstOrDefaultAsync(predicate, cancellationToken);
+        }
+
+        public async Task<List<T>> ListAsync(Expression<Func<T, bool>> predicate)
+        {
+            return await _dbSet.Where(predicate).ToListAsync();
+        }
+
+        public async Task<T?> GetByIdWithIncludesAsync(int id, Func<IQueryable<T>, IQueryable<T>>? include = null)
+        {
+            IQueryable<T> query = _dbSet;
+
+            if (include != null)
+                query = include(query);
+
+            return await query.FirstOrDefaultAsync(e => e.Id == id);
         }
 
 

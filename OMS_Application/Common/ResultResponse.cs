@@ -35,5 +35,24 @@ namespace OMS_Application.Common
                 StatusCode = AppStatusCodesEnum.NotFound
             };
         }
+
+        public static ResultResponse<T> InvalidData(string message)
+        {
+            return new ResultResponse<T>
+            {
+                Message = message,
+                StatusCode = AppStatusCodesEnum.InvalidData
+            };
+        }
+
+        public static ResultResponse<T> Conflict(string message)
+        {
+            return new ResultResponse<T>
+            {
+                Message = message,
+                StatusCode = AppStatusCodesEnum.Conflict
+            };
+        }
+
     }
 }
