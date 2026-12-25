@@ -31,10 +31,9 @@ namespace OMS_Application.Feature.Orders.Commands.UpdateOrder
 
         public async Task<ResultResponse<OrderDto>> Handle(UpdateOrderCommand request, CancellationToken cancellationToken)
         {
-            var order = await _orderRepository
-                .GetByIdWithIncludesAsync(request.Id,
-                q => q.Include(o => o.OrderItems)
-                .ThenInclude(i => i.Product));
+            var order = await _orderRepository.GetByIdWithIncludesAsync(
+                request.Id,
+                q => q.Include(o => o.OrderItems).ThenInclude(i => i.Product));
 
             if (order == null )
             {
@@ -57,7 +56,14 @@ namespace OMS_Application.Feature.Orders.Commands.UpdateOrder
             else
                 order.UpdatedAt = DateTime.UtcNow;
 
-            await _unitOfWork.SaveChangesAsync();
+            try
+            {
+                await _unitOfWork.SaveChangesAsync();
+            }
+            catch (DbUpdateConcurrencyException)
+            {
+                return ResultResponse<OrderDto>.Conflict("The order was modified by another request, please try again.");
+            }
 
             var result = _mapper.Map<OrderDto>(order);
 

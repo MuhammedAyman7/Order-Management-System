@@ -22,14 +22,17 @@ namespace OMS_Infrastructure.Configurations
             builder.Property(x => x.CancelledAt)
                     .HasConversion(
                     v => v.HasValue ? DateTime.SpecifyKind(v.Value, DateTimeKind.Utc) : v,
-                    v => v.HasValue ? DateTime.SpecifyKind(v.Value, DateTimeKind.Utc) : v); builder.HasMany(o => o.OrderItems)
-                   .WithOne(oi => oi.Order)
-                   .HasForeignKey(oi => oi.OrderId)
-                   .OnDelete(DeleteBehavior.Cascade);
+                    v => v.HasValue ? DateTime.SpecifyKind(v.Value, DateTimeKind.Utc) : v); 
             builder.Property(x => x.DeliveredAt)
              .HasConversion(
              v => v.HasValue ? DateTime.SpecifyKind(v.Value, DateTimeKind.Utc) : v,
-             v => v.HasValue ? DateTime.SpecifyKind(v.Value, DateTimeKind.Utc) : v); builder.HasMany(o => o.OrderItems)
+             v => v.HasValue ? DateTime.SpecifyKind(v.Value, DateTimeKind.Utc) : v);
+            builder.Property(x => x.UpdatedAt)
+            .HasConversion(
+            v => v.HasValue ? DateTime.SpecifyKind(v.Value, DateTimeKind.Utc) : v,
+            v => v.HasValue ? DateTime.SpecifyKind(v.Value, DateTimeKind.Utc) : v);
+
+            builder.HasMany(o => o.OrderItems)
             .WithOne(oi => oi.Order)
             .HasForeignKey(oi => oi.OrderId)
             .OnDelete(DeleteBehavior.Cascade);

@@ -36,8 +36,6 @@ builder.Services.AddControllers()
             });
         };
     })
-    .AddJsonOptions(options =>
-        options.JsonSerializerOptions.Converters.Add(new JsonStringEnumConverter()));
 
 // AddEndpointsApiExplorer = collects endpoint metadata (route, parameters) for OpenAPI to read.
 builder.Services.AddEndpointsApiExplorer();
