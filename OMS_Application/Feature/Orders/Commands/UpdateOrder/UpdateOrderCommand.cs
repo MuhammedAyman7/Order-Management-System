@@ -10,12 +10,13 @@ using System.Text;
 using System.Text.Json.Serialization;
 using System.Threading.Tasks;
 
-namespace OMS_Application.Feature.Orders.Commands.UpdateOrder
+namespace OMS_Application.Feature.Orders.Commands.UpdateOrderAddress
 {
-    public class UpdateOrderCommand : IRequest<ResultResponse<OrderDto>>
+    public class UpdateOrderAddressCommand : IRequest<ResultResponse<OrderDto>>
     {
         [JsonIgnore]
         public int Id { get; set; }
-        public OrderStatus Status { get; set; }
+        [Required]
+        public string ShippingAddress { get; set; }
     }
 }
