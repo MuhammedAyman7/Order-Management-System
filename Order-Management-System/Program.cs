@@ -35,7 +35,7 @@ builder.Services.AddControllers()
                 Errors = errors
             });
         };
-    })
+    });
 
 // AddEndpointsApiExplorer = collects endpoint metadata (route, parameters) for OpenAPI to read.
 builder.Services.AddEndpointsApiExplorer();
