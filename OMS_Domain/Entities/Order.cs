@@ -20,17 +20,5 @@ namespace OMS_Domain.Entities
         public string ShippingAddress { get; set; } = null!;
         public DateTime? CancelledAt { get; set; }
         public DateTime? DeliveredAt { get; set; }
-
-        public bool CanChangeStatusTo(OrderStatus next)
-        {
-            return Status switch
-            {
-                OrderStatus.Pending => next is OrderStatus.Processing or OrderStatus.Cancelled,
-                OrderStatus.Processing => next is OrderStatus.Shipped or OrderStatus.Cancelled,
-                OrderStatus.Shipped => next is OrderStatus.OutForDelivery,
-                OrderStatus.OutForDelivery => next is OrderStatus.Delivered,
-                _ => false
-            };
-        }
     }
 }
