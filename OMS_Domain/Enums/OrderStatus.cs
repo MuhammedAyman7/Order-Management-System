@@ -8,10 +8,11 @@ namespace OMS_Domain.Enums
 {
     public enum OrderStatus
     {
-        Pending=0,
-        Processing,
-        Shipped,
-        Delivered,
-        Cancelled
+        Pending = 0,
+        Processing = 1,
+        Shipped = 2,
+        OutForDelivery = 3,
+        Delivered = 4,
+        Cancelled = 5
     }
 }
