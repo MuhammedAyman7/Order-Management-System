@@ -210,11 +210,13 @@ namespace Order_Management_System.Tests
             Assert.Equal("Old", order.ShippingAddress);
             _unitOfWorkMock.Verify(u => u.SaveChangesAsync(), Times.Never);
         }
-
-        [Fact]
-        public async Task HandleAddress_AllowedStatus_UpdatesAddressAndSaves()
+        [Theory]
+        [InlineData(OrderStatus.Pending)]
+        [InlineData(OrderStatus.Processing)]
+        [InlineData(OrderStatus.Shipped)]
+        public async Task HandleAddress_AllowedStatus_UpdatesAddressAndSaves(OrderStatus status)
         {
-            var order = new Order { Id = 1, Status = OrderStatus.Shipped, ShippingAddress = "Old" };
+            var order = new Order { Id = 1, Status = status, ShippingAddress = "Old" };
             SetupOrderById(order);
 
             var result = await _addressHandler.Handle(
@@ -226,5 +228,6 @@ namespace Order_Management_System.Tests
             Assert.NotNull(order.UpdatedAt);
             _unitOfWorkMock.Verify(u => u.SaveChangesAsync(), Times.Once);
         }
+
     }
 }
