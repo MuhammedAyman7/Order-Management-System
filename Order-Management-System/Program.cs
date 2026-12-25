@@ -9,6 +9,7 @@ using OMS_Domain.Entities;
 using OMS_Domain.Enums;
 using OMS_Infrastructure.Context;
 using OMS_Infrastructure.Repositories;
+using System.Text.Json.Serialization;
 
 // builder = the setup phase. No server is listening yet.
 var builder = WebApplication.CreateBuilder(args);
@@ -34,9 +35,9 @@ builder.Services.AddControllers()
                 Errors = errors
             });
         };
-    });
-
-
+    })
+    .AddJsonOptions(options =>
+        options.JsonSerializerOptions.Converters.Add(new JsonStringEnumConverter()));
 
 // AddEndpointsApiExplorer = collects endpoint metadata (route, parameters) for OpenAPI to read.
 builder.Services.AddEndpointsApiExplorer();
