@@ -1,13 +1,12 @@
 ﻿using MediatR;
-using Microsoft.AspNetCore.Http.HttpResults;
 using Microsoft.AspNetCore.Mvc;
 using OMS_Application.Common;
 using OMS_Application.DTO;
 using OMS_Application.Feature.Orders.Commands.CreateOrder;
-using OMS_Application.Feature.Orders.Commands.UpdateOrder;
+using OMS_Application.Feature.Orders.Commands.UpdateOrderAddress;
+using OMS_Application.Feature.Orders.Commands.UpdateOrderStatus;    
 using OMS_Application.Feature.Orders.Queries.GetOrderById;
 using OMS_Application.Feature.Orders.Queries.GetOrderPaged;
-using OMS_Application.Feature.Products.Queries.GetProductById;
 using OMS_Domain.Enums;
 
 namespace Order_Management_System.Controllers
@@ -57,7 +56,15 @@ namespace Order_Management_System.Controllers
         }
 
         [HttpPut("{id}/status")]
-        public async Task<IActionResult> UpdateStatus(int id, UpdateOrderCommand command)
+        public async Task<IActionResult> UpdateStatus(int id, UpdateOrderStatusCommand command)
+        {
+            command.Id = id;
+            var result = await _mediator.Send(command);
+            return MapResponse(result);
+        }
+
+        [HttpPut("{id}")]
+        public async Task<IActionResult> Update(int id, UpdateOrderAddressCommand command)
         {
             command.Id = id;
             var result = await _mediator.Send(command);

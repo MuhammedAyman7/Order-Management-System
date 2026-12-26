@@ -6,6 +6,7 @@ using OMS_Application.DTO;
 using OMS_Application.Interface;
 using OMS_Domain.Entities;
 using OMS_Domain.Enums;
+using OMS_Domain.Rules;
 using System;
 using System.Collections.Generic;
 using System.Linq;
@@ -14,22 +15,22 @@ using System.Runtime;
 using System.Text;
 using System.Threading.Tasks;
 
-namespace OMS_Application.Feature.Orders.Commands.UpdateOrder
+namespace OMS_Application.Feature.Orders.Commands.UpdateOrderStatus
 {
-    public class UpdateOrderCommandHandler : IRequestHandler<UpdateOrderCommand, ResultResponse<OrderDto>>
+    public class UpdateOrderStatusCommandHandler : IRequestHandler<UpdateOrderStatusCommand, ResultResponse<OrderDto>>
     {
         private readonly IRepository<Order> _orderRepository;
         private readonly IUnitOfWork _unitOfWork;
         private readonly IMapper _mapper;
 
-        public UpdateOrderCommandHandler(IRepository<Order> orderRepository , IUnitOfWork unitOfWork , IMapper mapper) 
+        public UpdateOrderStatusCommandHandler(IRepository<Order> orderRepository , IUnitOfWork unitOfWork , IMapper mapper) 
         { 
             _orderRepository = orderRepository;
             _unitOfWork = unitOfWork;
             _mapper = mapper;
         }
 
-        public async Task<ResultResponse<OrderDto>> Handle(UpdateOrderCommand request, CancellationToken cancellationToken)
+        public async Task<ResultResponse<OrderDto>> Handle(UpdateOrderStatusCommand request, CancellationToken cancellationToken)
         {
             var order = await _orderRepository.GetByIdWithIncludesAsync(
                 request.Id,
@@ -40,7 +41,7 @@ namespace OMS_Application.Feature.Orders.Commands.UpdateOrder
                 return ResultResponse<OrderDto>.NotFound("Order not found");
             }
 
-            if (!order.CanChangeStatusTo(request.Status))
+            if (!OrderStatusRules.CanChange(order.Status, request.Status))
             {
                 return ResultResponse<OrderDto>.InvalidData($"Cannot change order status from {order.Status} to {request.Status}");
             }
