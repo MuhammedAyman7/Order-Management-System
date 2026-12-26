@@ -173,17 +173,10 @@ namespace Order_Management_System.Tests
             _unitOfWorkMock.Verify(u => u.SaveChangesAsync(), Times.Never);
         }
 
-        private void SetupOrderById(Order? order)
-        {
-            _orderRepositoryMock
-                .Setup(r => r.GetByIdAsync(It.IsAny<int>()))
-                .ReturnsAsync(order);
-        }
-
         [Fact]
         public async Task HandleAddress_OrderNotFound_ReturnsNotFound()
         {
-            SetupOrderById(null);
+            SetupOrder(null);
 
             var result = await _addressHandler.Handle(
                 new UpdateOrderAddressCommand { Id = 1, ShippingAddress = "Cairo" },
@@ -200,7 +193,7 @@ namespace Order_Management_System.Tests
         public async Task HandleAddress_LockedStatus_ReturnsInvalidData(OrderStatus status)
         {
             var order = new Order { Id = 1, Status = status, ShippingAddress = "Old" };
-            SetupOrderById(order);
+            SetupOrder(order);
 
             var result = await _addressHandler.Handle(
                 new UpdateOrderAddressCommand { Id = 1, ShippingAddress = "New" },
@@ -210,6 +203,7 @@ namespace Order_Management_System.Tests
             Assert.Equal("Old", order.ShippingAddress);
             _unitOfWorkMock.Verify(u => u.SaveChangesAsync(), Times.Never);
         }
+
         [Theory]
         [InlineData(OrderStatus.Pending)]
         [InlineData(OrderStatus.Processing)]
@@ -217,7 +211,7 @@ namespace Order_Management_System.Tests
         public async Task HandleAddress_AllowedStatus_UpdatesAddressAndSaves(OrderStatus status)
         {
             var order = new Order { Id = 1, Status = status, ShippingAddress = "Old" };
-            SetupOrderById(order);
+            SetupOrder(order);
 
             var result = await _addressHandler.Handle(
                 new UpdateOrderAddressCommand { Id = 1, ShippingAddress = "New" },

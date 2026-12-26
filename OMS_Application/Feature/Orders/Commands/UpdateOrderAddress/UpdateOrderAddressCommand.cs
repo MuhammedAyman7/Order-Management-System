@@ -18,6 +18,6 @@ namespace OMS_Application.Feature.Orders.Commands.UpdateOrderAddress
         public int Id { get; set; }
         [Required]
         [MaxLength(500)]
-        public string ShippingAddress { get; set; }
+        public string ShippingAddress { get; set; } = string.Empty;
     }
 }
