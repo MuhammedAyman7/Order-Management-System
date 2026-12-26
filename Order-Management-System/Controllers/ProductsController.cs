@@ -67,7 +67,7 @@ namespace Order_Management_System.Controllers
         public async Task<IActionResult> GetAll([FromQuery] PagedRequest request)
         {
             var result = await _mediator.Send(new GetProductPagedQuery(request));
-            return Ok(result.Data);
+            return MapResponse(result);
         }
 
         [HttpDelete("{id}")]
@@ -78,7 +78,7 @@ namespace Order_Management_System.Controllers
             if (result.StatusCode == AppStatusCodesEnum.Success)
                 return NoContent();
 
-            return NotFound(result.Message);
+            return MapResponse(result);
         }
     }
 }
