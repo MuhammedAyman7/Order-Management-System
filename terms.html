@@ -1,0 +1,271 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>Order-Management-System - Glossary</title>
+<style>
+*{margin:0;padding:0;box-sizing:border-box}
+html{scroll-behavior:smooth;scroll-padding-top:1rem}
+body{font-family:-apple-system,BlinkMacSystemFont,'Segoe UI',Roboto,Arial,sans-serif;line-height:1.6;color:#333;background:#f5f5f5}
+.container{max-width:1200px;margin:0 auto;background:#fff;box-shadow:0 0 20px rgba(0,0,0,.1)}
+header{background:linear-gradient(135deg,#667eea 0%,#764ba2 100%);color:#fff;padding:2rem;text-align:center}
+header h1{font-size:2.5rem;margin-bottom:.5rem;word-break:break-word}
+header p{font-size:1.1rem;opacity:.9}
+.content{padding:2rem}
+.toc{background:#f8f9fa;border-left:4px solid #667eea;padding:1.5rem;margin-bottom:2rem;border-radius:4px}
+.toc h2{color:#667eea;margin-bottom:1rem;font-size:1.5rem}
+.toc ul{list-style:none;margin-left:0}.toc li{margin:.5rem 0}.toc a{color:#555;text-decoration:none}.toc a:hover{color:#667eea}
+.toc .count{color:#888;font-size:.9rem}
+section{margin-bottom:3rem;padding-bottom:2rem;border-bottom:2px solid #e9ecef}
+section:last-of-type{border-bottom:none}
+h2{color:#667eea;font-size:2rem;margin-bottom:1rem}
+table{width:100%;border-collapse:collapse;margin:1rem 0;box-shadow:0 1px 3px rgba(0,0,0,.1)}
+th{background:#667eea;color:#fff;padding:.75rem;text-align:left}
+td{padding:.75rem;border-bottom:1px solid #e9ecef;vertical-align:top;overflow-wrap:break-word}
+tr:hover{background:#f8f9fa}
+td.term{width:28%;font-weight:600}
+code{background:#f4f4f4;padding:.2rem .4rem;border-radius:3px;font-family:Consolas,monospace;color:#e83e8c;font-size:.9em}
+.search{background:#f8f9fa;border-left:4px solid #764ba2;padding:1rem 1.5rem;margin-bottom:2rem;border-radius:4px}
+.search label{display:block;color:#764ba2;font-weight:600;margin-bottom:.5rem}
+.search input{width:100%;padding:.7rem .9rem;font-size:1rem;font-family:inherit;border:1px solid #ccc;border-radius:4px;background:#fff;color:#333}
+.search input:focus{outline:none;border-color:#667eea;box-shadow:0 0 0 3px rgba(102,126,234,.15)}
+.search .status{margin-top:.6rem;color:#888;font-size:.9rem}
+.intro{margin-bottom:1.5rem}
+.footer{background:#2c3e50;color:#fff;padding:2rem;text-align:center;margin-top:3rem}
+.empty{display:none;color:#888;padding:1rem 0}
+@media (max-width:640px){
+header{padding:1.5rem 1rem}header h1{font-size:1.8rem}header p{font-size:1rem}
+.content{padding:1rem}
+h2{font-size:1.5rem}
+th,td{padding:.5rem;font-size:.95rem}
+td.term{width:35%}
+.toc,.search{padding:1rem}
+}
+</style>
+</head>
+<body>
+<div class="container">
+<header>
+<h1>Order-Management-System</h1>
+<p>The glossary for Order-Management-System - every backend term learned while building it, one plain line each.</p>
+</header>
+<div class="content">
+<div class="search">
+<label for="term-search">Search terms</label>
+<input id="term-search" type="search" placeholder="Type a term, a keyword or a class name..." autocomplete="off">
+<div class="status" id="search-status"><span id="term-total" data-total="54">54 terms</span></div>
+</div>
+<p class="intro">Every backend term learned while building this project, grouped by topic.</p>
+<div class="toc">
+<h2>Contents</h2>
+<ul>
+<li><a href="#api">API design</a> <span class="count">(5 terms)</span></li>
+<li><a href="#ef">Repositories and EF Core</a> <span class="count">(11 terms)</span></li>
+<li><a href="#domain">Domain model and soft delete</a> <span class="count">(3 terms)</span></li>
+<li><a href="#database">Database indexes and transactions</a> <span class="count">(4 terms)</span></li>
+<li><a href="#concurrency">Concurrency</a> <span class="count">(5 terms)</span></li>
+<li><a href="#paging">Pagination</a> <span class="count">(6 terms)</span></li>
+<li><a href="#testing">Testing</a> <span class="count">(6 terms)</span></li>
+<li><a href="#csharp">C# language</a> <span class="count">(3 terms)</span></li>
+<li><a href="#migrations">Migrations</a> <span class="count">(2 terms)</span></li>
+<li><a href="#security">Passwords and hashing</a> <span class="count">(3 terms)</span></li>
+<li><a href="#ci">CI and workflow</a> <span class="count">(4 terms)</span></li>
+<li><a href="#payments">Payments and webhooks</a> <span class="count">(2 terms)</span></li>
+</ul>
+</div>
+<section class="topic" id="api">
+<h2>API design</h2>
+<table>
+<thead><tr><th>Term</th><th>Meaning</th></tr></thead>
+<tbody>
+<tr><td class="term">DTO (Data Transfer Object)</td><td>A class shaped for what the client sends or gets back, separate from the entity; <code>ProductDto</code> for products and <code>UserDto</code> for users, which leaves <code>PasswordHash</code> out. The entity is the database row (<code>Product</code>), and we do not send it, so the client never sees columns like <code>IsDeleted</code>.</td></tr>
+<tr><td class="term">AutoMapper <code>Profile</code>, <code>Map&lt;T&gt;</code> vs <code>ProjectTo&lt;T&gt;</code></td><td>A <code>Profile</code> holds the mapping rules (<code>UserProfile</code>). <code>Map&lt;T&gt;</code> copies an object already loaded in memory; <code>ProjectTo&lt;T&gt;</code> puts the mapping into the SQL <code>SELECT</code> so only the needed columns are read. OMS uses <code>Map&lt;T&gt;</code> for <code>UserDto</code>; the Products handlers still map by hand.</td></tr>
+<tr><td class="term">Model binding</td><td>ASP.NET Core filling action parameters from the request: <code>[FromBody]</code> from the JSON body, <code>[FromQuery]</code> from the query string (<code>page</code>, <code>pageSize</code>), <code>[FromRoute]</code> from the URL. <code>[JsonIgnore]</code> keeps a property out of binding and JSON, so <code>UpdateUserCommand.Id</code> cannot be sent in the body.</td></tr>
+<tr><td class="term">HTTP status codes</td><td><code>200</code> for a successful read or update, <code>201</code> plus a <code>Location</code> header when a POST created a row (<code>CreatedAtAction</code>), <code>204</code> for a delete with nothing to return, <code>400</code> for an invalid body, <code>404</code> for an id that does not exist, <code>409</code> for a duplicate email or username on register.</td></tr>
+<tr><td class="term">Idempotent (idempotency)</td><td>Doing the same request again produces the same result and never a second effect: a second DELETE finds <code>IsDeleted = true</code>, returns 404 and changes nothing more, and a payment request carries an idempotency key so a retry cannot charge twice.</td></tr>
+</tbody>
+</table>
+<p class="empty">No terms in this section match your search.</p>
+</section>
+<section class="topic" id="ef">
+<h2>Repositories and EF Core</h2>
+<table>
+<thead><tr><th>Term</th><th>Meaning</th></tr></thead>
+<tbody>
+<tr><td class="term">Unit of Work</td><td>An object that tracks what the repositories changed and saves it once; <code>IUnitOfWork</code> in OMS wraps <code>SaveChangesAsync</code> plus the begin, commit and rollback calls.</td></tr>
+<tr><td class="term"><code>SaveChanges</code></td><td>The EF Core call that turns tracked changes into SQL in one transaction; each OMS handler calls it once, so one request is one save.</td></tr>
+<tr><td class="term">Generic constraint (<code>where T : BaseEntity</code>)</td><td>A rule on a type parameter that promises T is an entity with an <code>Id</code>, so the compiler lets a generic repository write a key selector for ordering; without it the repository cannot know the shape of the entity at all.</td></tr>
+<tr><td class="term"><code>AsNoTracking</code></td><td>Tells EF Core not to watch the rows it reads, because they are only shown and never changed. It is faster and uses less memory.</td></tr>
+<tr><td class="term">Expression tree</td><td>The structure an <code>Expression&lt;Func&lt;T,bool&gt;&gt;</code> is stored as: the lambda as data that EF can read and translate to SQL. A <code>Func&lt;T,bool&gt;</code> is compiled code EF cannot see inside, so repository filters and <code>AnyAsync</code> take the <code>Expression</code> form.</td></tr>
+<tr><td class="term">Optional filter expression</td><td>A parameter of type <code>Expression&lt;Func&lt;T,bool&gt;&gt;</code> that can be null. When it is given, the query keeps only the rows that match it, like <code>p =&gt; !p.IsDeleted</code>.</td></tr>
+<tr><td class="term"><code>AnyAsync</code> to EXISTS</td><td><code>AnyAsync(predicate)</code> becomes <code>SELECT CASE WHEN EXISTS (...)</code> in SQL, so the database stops at the first match and sends back a bool instead of the rows.</td></tr>
+<tr><td class="term"><code>IQueryable</code> vs <code>IEnumerable</code></td><td><code>IQueryable</code> holds a query the provider translates to SQL when you enumerate it; <code>IEnumerable</code> holds data already in memory. <code>Where</code>, <code>OrderBy</code>, <code>Skip</code> and <code>Take</code> on <code>IQueryable</code> run in the database, on <code>IEnumerable</code> they run after every row is loaded.</td></tr>
+<tr><td class="term">Global query filter</td><td>An EF Core rule that is added to every query automatically, for example only products where <code>IsDeleted = false</code>.</td></tr>
+<tr><td class="term">Tracked vs detached entity</td><td>A tracked entity is one the <code>DbContext</code> is watching, so it saves your changes; a detached entity is not watched, so your changes are lost.</td></tr>
+<tr><td class="term"><code>DbSet.Update</code></td><td>Tells EF Core "this entity changed" and starts tracking it. We do not need it when the entity is already tracked.</td></tr>
+</tbody>
+</table>
+<p class="empty">No terms in this section match your search.</p>
+</section>
+<section class="topic" id="domain">
+<h2>Domain model and soft delete</h2>
+<table>
+<thead><tr><th>Term</th><th>Meaning</th></tr></thead>
+<tbody>
+<tr><td class="term"><code>BaseEntity</code></td><td>An abstract base class that holds the columns every entity shares (<code>Id</code>, <code>CreatedAt</code>, <code>UpdatedAt</code>, <code>IsDeleted</code>, <code>DeletedAt</code>), so each entity inherits them instead of repeating them.</td></tr>
+<tr><td class="term">Audit columns</td><td>Columns that record when a row was created or changed (<code>CreatedAt</code>, <code>UpdatedAt</code>, <code>DeletedAt</code>). They answer "when did this happen?" without extra code.</td></tr>
+<tr><td class="term">Soft delete</td><td>Deleting by setting a flag instead of removing the row: <code>IsDeleted</code> marks the row and <code>DeletedAt</code> records when, so nothing that points at it breaks. In OMS deleted products and users stay in the table, the by-id and update handlers return 404 for them, and the paged list filters <code>!p.IsDeleted</code>.</td></tr>
+</tbody>
+</table>
+<p class="empty">No terms in this section match your search.</p>
+</section>
+<section class="topic" id="database">
+<h2>Database indexes and transactions</h2>
+<table>
+<thead><tr><th>Term</th><th>Meaning</th></tr></thead>
+<tbody>
+<tr><td class="term">Unique index</td><td>A database index that refuses a second row with the same value; <code>Users.Email</code> and <code>Users.Username</code> each have one, so a duplicate is stopped by the database even when the handler check is missed.</td></tr>
+<tr><td class="term">Filtered unique index</td><td>A unique index with a <code>WHERE</code> filter, so it only covers some rows: <code>HasFilter("[IsDeleted] = 0")</code> on <code>Users.Email</code> and <code>Users.Username</code>. A soft-deleted user drops out of the index, so the email and username become free for a new user, while two active users still cannot share them.</td></tr>
+<tr><td class="term">Composite index</td><td>One index over two or more columns, for queries that filter on them together, such as an order list by <code>UserId</code> and <code>OrderDate</code>; OMS does not have one yet.</td></tr>
+<tr><td class="term">Transaction</td><td>A group of writes that must all succeed or all fail together; creating an order will insert the order and decrement product stock in one, so a failure rolls both back.</td></tr>
+</tbody>
+</table>
+<p class="empty">No terms in this section match your search.</p>
+</section>
+<section class="topic" id="concurrency">
+<h2>Concurrency</h2>
+<table>
+<thead><tr><th>Term</th><th>Meaning</th></tr></thead>
+<tbody>
+<tr><td class="term">Race condition</td><td>A bug where the result depends on which of two simultaneous operations finishes first, such as two orders buying the last item.</td></tr>
+<tr><td class="term">Optimistic concurrency</td><td>Let everyone work, and on save fail if someone else changed the row first.</td></tr>
+<tr><td class="term">Pessimistic concurrency</td><td>Lock the row while you work so nobody else can change it until you finish.</td></tr>
+<tr><td class="term"><code>RowVersion</code></td><td>A column the database changes on every update, which EF Core uses to detect that a row changed since you read it.</td></tr>
+<tr><td class="term"><code>DbUpdateConcurrencyException</code></td><td>The error EF Core throws on save when the row's <code>RowVersion</code> no longer matches the one you read, meaning someone else changed it first; the order flow will catch it and return <code>409 Conflict</code> instead of overwriting.</td></tr>
+</tbody>
+</table>
+<p class="empty">No terms in this section match your search.</p>
+</section>
+<section class="topic" id="paging">
+<h2>Pagination</h2>
+<table>
+<thead><tr><th>Term</th><th>Meaning</th></tr></thead>
+<tbody>
+<tr><td class="term">Pagination</td><td>Sending a long list in small pages instead of all at once: the client asks for page 1, then page 2, and so on.</td></tr>
+<tr><td class="term"><code>Skip</code>/<code>Take</code></td><td><code>Skip(n)</code> jumps over the first n rows and <code>Take(n)</code> returns the next n rows. Together they select one page.</td></tr>
+<tr><td class="term">Offset pagination</td><td><code>page</code> and <code>pageSize</code> translated into <code>Skip</code> and <code>Take</code>. <code>Skip((page - 1) * pageSize)</code> overflows <code>int</code> when the page is very large, so the value turns negative and SQL Server rejects it, which is why OMS caps the page at 10,000; total pages also has to guard against a page size of zero. Keyset pagination is the alternative when offset gets slow on deep pages.</td></tr>
+<tr><td class="term">Deterministic ordering</td><td>An <code>ORDER BY</code> before <code>Skip</code> and <code>Take</code>, because without it the database is free to return rows in any order, so the same row can appear on two pages or be missed, and the bug only shows once the table grows.</td></tr>
+<tr><td class="term"><code>totalCount</code> vs page size</td><td><code>totalCount</code> is how many rows exist in the whole list; page size is how many rows one page holds. You need both to know how many pages there are.</td></tr>
+<tr><td class="term">Clamping</td><td>Forcing a value into an allowed range: here a page below 1 becomes 1 and a <code>pageSize</code> above 50 becomes 50, so a client cannot ask for 1000 rows at once.</td></tr>
+</tbody>
+</table>
+<p class="empty">No terms in this section match your search.</p>
+</section>
+<section class="topic" id="testing">
+<h2>Testing</h2>
+<table>
+<thead><tr><th>Term</th><th>Meaning</th></tr></thead>
+<tbody>
+<tr><td class="term">Smoke test</td><td>A quick basic test that checks the app starts and works at all.</td></tr>
+<tr><td class="term">Unit test vs integration test</td><td>A unit test calls the handler directly with mocks and never touches HTTP. An integration test runs several parts together, starting the API with <code>WebApplicationFactory</code> and sending a real request, so a wrong parameter binding or status code fails it.</td></tr>
+<tr><td class="term"><code>WebApplicationFactory</code></td><td>A test helper that starts your ASP.NET Core app in memory so tests can call it with an <code>HttpClient</code>.</td></tr>
+<tr><td class="term">Arrange-Act-Assert</td><td>The test layout of setting up data, running the code, then checking the result.</td></tr>
+<tr><td class="term">Mock (Moq <code>Mock&lt;T&gt;</code>)</td><td>A fake implementation of an interface that records the calls made to it, so a handler can be tested without a database; the OMS tests mock <code>IRepository&lt;T&gt;</code> and <code>IUnitOfWork</code>.</td></tr>
+<tr><td class="term">Moq <code>Setup</code> / <code>Returns</code> / <code>Callback</code> / <code>Verify</code> / <code>Times</code> / <code>It.IsAny</code></td><td><code>Setup(...).Returns(...)</code> sets what a call returns, <code>Callback</code> runs code at the call (used to snapshot the request), <code>Verify(..., Times.Once)</code> asserts the call happened the expected number of times, and <code>It.IsAny&lt;T&gt;()</code> or <code>It.Is&lt;T&gt;(...)</code> match any argument or a condition.</td></tr>
+</tbody>
+</table>
+<p class="empty">No terms in this section match your search.</p>
+</section>
+<section class="topic" id="csharp">
+<h2>C# language</h2>
+<table>
+<thead><tr><th>Term</th><th>Meaning</th></tr></thead>
+<tbody>
+<tr><td class="term">Computed property (expression-bodied, <code>=&gt;</code>)</td><td>A property worked out from other properties instead of stored in a column; <code>OrderItem.TotalPrice</code> is computed in code and ignored by EF, and <code>PagedResponse.TotalPages</code> divides the count by the page size with a guard for zero.</td></tr>
+<tr><td class="term">Positional record</td><td>A record written on one line, like <code>record DeleteProductCommand(int Id)</code>. The constructor parameters are in the brackets, so you do not write the class and constructor by hand.</td></tr>
+<tr><td class="term">Ambiguous call cast</td><td>When the compiler cannot choose between two overloads (for example with <code>null</code>), we cast the value to the right type.</td></tr>
+</tbody>
+</table>
+<p class="empty">No terms in this section match your search.</p>
+</section>
+<section class="topic" id="migrations">
+<h2>Migrations</h2>
+<table>
+<thead><tr><th>Term</th><th>Meaning</th></tr></thead>
+<tbody>
+<tr><td class="term">Migration <code>Up</code> / <code>Down</code></td><td><code>Up</code> applies a schema change and <code>Down</code> reverses it; both live in the same generated migration file, which is what makes <code>Update-Database</code> and a rollback possible.</td></tr>
+<tr><td class="term">Model snapshot</td><td><code>AppDbContextModelSnapshot.cs</code>, EF Core's record of the model as of the last migration; the next migration is the diff against it, so the snapshot has to be committed with the migration.</td></tr>
+</tbody>
+</table>
+<p class="empty">No terms in this section match your search.</p>
+</section>
+<section class="topic" id="security">
+<h2>Passwords and hashing</h2>
+<table>
+<thead><tr><th>Term</th><th>Meaning</th></tr></thead>
+<tbody>
+<tr><td class="term"><code>IPasswordHasher</code></td><td>ASP.NET Core's password hashing service, used as <code>PasswordHasher&lt;User&gt;</code> and registered in <code>Program.cs</code>; it salts and hashes with PBKDF2 and packs the version, salt and hash into one string, so the algorithm is never written by hand.</td></tr>
+<tr><td class="term">Salt</td><td>Random bytes added to a password before hashing and stored with the hash, so the same password hashes differently for every user and precomputed hash tables stop working.</td></tr>
+<tr><td class="term">PBKDF2</td><td>A hashing function that repeats the hash many times on purpose (100,000 iterations in <code>PasswordHasher</code>), so every guess costs real work.</td></tr>
+</tbody>
+</table>
+<p class="empty">No terms in this section match your search.</p>
+</section>
+<section class="topic" id="ci">
+<h2>CI and workflow</h2>
+<table>
+<thead><tr><th>Term</th><th>Meaning</th></tr></thead>
+<tbody>
+<tr><td class="term">CI (Continuous Integration)</td><td>A server automatically builds and tests your code every time you push or open a Pull Request.</td></tr>
+<tr><td class="term">Job</td><td>A group of steps in a CI workflow that runs on one machine.</td></tr>
+<tr><td class="term">Step</td><td>A single command or action inside a job, such as <code>dotnet build</code>.</td></tr>
+<tr><td class="term">Pull Request (PR)</td><td>A request to merge your branch into another branch, where others can review the changes first.</td></tr>
+</tbody>
+</table>
+<p class="empty">No terms in this section match your search.</p>
+</section>
+<section class="topic" id="payments">
+<h2>Payments and webhooks</h2>
+<table>
+<thead><tr><th>Term</th><th>Meaning</th></tr></thead>
+<tbody>
+<tr><td class="term">Webhook</td><td>An HTTP call a payment provider makes to our API when something happens on its side, such as a payment succeeding, instead of us polling for the status.</td></tr>
+<tr><td class="term">Replay</td><td>Sending the same event or request again after it was already handled; the handler must recognise it by its key and do nothing the second time.</td></tr>
+</tbody>
+</table>
+<p class="empty">No terms in this section match your search.</p>
+</section>
+</div>
+<div class="footer"><p>&copy; 2026 Order-Management-System &middot; terms.html, built from terms.md</p></div>
+</div>
+<script>
+(function(){
+  var input = document.getElementById('term-search');
+  var status = document.getElementById('search-status');
+  var total = document.getElementById('term-total').getAttribute('data-total');
+  var sections = Array.prototype.slice.call(document.querySelectorAll('section.topic'));
+  function apply(){
+    var q = input.value.trim().toLowerCase();
+    var visible = 0;
+    sections.forEach(function(sec){
+      var rows = Array.prototype.slice.call(sec.querySelectorAll('tbody tr'));
+      var shown = 0;
+      rows.forEach(function(row){
+        var hit = q === '' || row.textContent.toLowerCase().indexOf(q) !== -1;
+        row.style.display = hit ? '' : 'none';
+        if (hit) shown++;
+      });
+      sec.style.display = (shown === 0 && q !== '') ? 'none' : '';
+      var note = sec.querySelector('.empty');
+      if (note) note.style.display = (shown === 0 && q !== '') ? 'block' : 'none';
+      visible += shown;
+    });
+    status.textContent = q === '' ? (total + ' terms') : (visible + ' of ' + total + ' terms match "' + input.value.trim() + '"');
+  }
+  input.addEventListener('input', apply);
+  apply();
+})();
+</script>
+</body>
+</html>

@@ -1,0 +1,19 @@
+name: Branch name
+
+on:
+  pull_request:
+    types: [opened, edited, synchronize, reopened]
+
+jobs:
+  check-branch-name:
+    runs-on: ubuntu-latest
+    steps:
+      - name: Validate branch name
+        env:
+          BRANCH: ${{ github.head_ref }}
+        run: |
+          echo "Branch: $BRANCH"
+          if [[ ! "$BRANCH" =~ ^(feature|fix|docs|chore|refactor|test)/[a-z0-9._-]+$ ]]; then
+            echo "::error::Branch name must be <type>/<short-description>, lowercase, e.g. feature/order-address"
+            exit 1
+          fi
