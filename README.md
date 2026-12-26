@@ -24,14 +24,14 @@ Five projects in one solution, with dependencies pointing inward, from the API t
 | Project | What it holds |
 | --- | --- |
 | `OMS_Domain` | Entities (`Product`, `User`, `Order`, `OrderItem`) on a small base hierarchy, the enums, and the business rules that need no database: `Rules/OrderStatusRules`. No project references. |
-| `OMS_Application` | Use cases and the contracts they need. `Feature/Products`, `Feature/Users` and `Feature/Orders`, each with one folder per command or query next to its handler. `Interface/` has `IRepository<T>` and `IUnitOfWork`, `DTO/` the request and response shapes, `Profiles/` the AutoMapper profiles, `Common/` `ResultResponse<T>` and `PagedResponse<T>`. |
+| `OMS_Application` | Use cases and the contracts they need. `Feature/Products`, `Feature/User` and `Feature/Orders`, each with one folder per command or query next to its handler. `Interface/` has `IRepository<T>` and `IUnitOfWork`, `DTO/` the request and response shapes, `Profiles/` the AutoMapper profiles, `Common/` `ResultResponse<T>` and `PagedResponse<T>`. |
 | `OMS_Infrastructure` | The EF Core implementation: `Context/AppDbContext`, one `IEntityTypeConfiguration` per entity in `Configurations/`, `Repositories/Repository<T>` and `Repositories/UnitOfWork`, and the migrations. |
 | `Order-Management-System` | The API project: `Program.cs` wires up the DbContext, MediatR, AutoMapper, the repositories and the password hasher, and `Controllers/` holds `ProductsController`, `UsersController` and `OrderController`. |
 | `Order-Management-System.Tests` | xUnit tests for the handlers, plus one integration test for the health endpoint. |
 
 Dependencies point inward: the API references Infrastructure and Application, Infrastructure references Application and Domain, Application references Domain, and Domain references nothing.
 
-The entities share a base hierarchy in `OMS_Domain/Entities/Base`. `BaseEntity` holds `Id` and `CreatedAt`, `AuditableEntity` adds `UpdatedAt`, and `SoftDeletableEntity` adds `IsDeleted` and `DeletedAt`. Products and users are soft deletable; orders are only auditable. The repository is constrained to `where T : BaseEntity`, which is why every entity in the model inherits from it.
+The entities share a base hierarchy in `OMS_Domain/Entities/Base`. `BaseEntity` holds `Id` and `CreatedAt`, `AuditableEntity` adds `UpdatedAt`, and `SoftDeletableEntity` adds `IsDeleted` and `DeletedAt`. Products and users are soft deletable; orders are only auditable. The repository is constrained to `where T : BaseEntity`, which is why every root entity inherits from it.
 
 ## Getting started
 
@@ -73,11 +73,11 @@ dotnet test
 
 | Method | Route | Purpose |
 | --- | --- | --- |
-| `POST` | `/api/products` | Create a product and return its id with a `Location` header. |
-| `GET` | `/api/products/{id}` | Get one product by id. A deleted product answers `404`. |
-| `GET` | `/api/products?page=1&pageSize=10` | Get one page of products. Deleted products are left out. |
-| `PUT` | `/api/products/{id}` | Update a product's name, description, price and stock, and return the updated product. |
-| `DELETE` | `/api/products/{id}` | Soft delete a product. |
+| `POST` | `/api/Products` | Create a product and return its id with a `Location` header. |
+| `GET` | `/api/Products/{id}` | Get one product by id. A deleted product answers `404`. |
+| `GET` | `/api/Products?page=1&pageSize=10` | Get one page of products. Deleted products are left out. |
+| `PUT` | `/api/Products/{id}` | Update a product's name, description, price and stock, and return the updated product. |
+| `DELETE` | `/api/Products/{id}` | Soft delete a product. |
 
 ### Users
 
@@ -166,14 +166,14 @@ A handler returns `ResultResponse<T>`, and the controller turns its status into 
 
 `statusCode` is the name of the `AppStatusCodesEnum` value, because the enum is serialized as a string. `Success` becomes `200`, `Created` becomes `201` with a `Location` header, `InvalidData` becomes `400`, `NotFound` becomes `404`, `Conflict` becomes `409`, and anything else becomes `500`. An invalid model state is rendered with the same envelope through `InvalidModelStateResponseFactory` in `Program.cs`, with the validation messages in `errors`.
 
-The paged endpoints return `PagedResponse<T>` in `data`: `items`, `page`, `pageSize`, `totalCount` and a computed `totalPages`. Two places do not use the envelope yet, and both are in the products controller: the paged list returns the `PagedResponse` object directly, and the delete returns a plain message string on `404`.
+The paged endpoints return `PagedResponse<T>` in `data`: `items`, `page`, `pageSize`, `totalCount` and a computed `totalPages`. Every endpoint returns that envelope, with one exception: a successful delete answers `204` with no body.
 
 ## Design decisions
 
 - Generic repository and unit of work: the handlers depend on `IRepository<T>` and `IUnitOfWork` instead of `DbContext`, so a handler can be tested with a mock and the persistence details stay in Infrastructure. `IRepository<T>` has the reads the use cases need, including `FirstOrDefaultAsync` and `AnyAsync` for existence checks, `ListAsync` for a set of rows in one query, `GetPagedAsync` with an optional filter, and `GetByIdWithIncludesAsync` for the order handlers that need the items and their products.
 - `ResultResponse<T>`: a handler returns an application status such as Success, Created, NotFound, InvalidData or Conflict with its data or message, and the controller maps it to the HTTP status in one place, including the response for invalid model state. Failures are values the handler returns, not exceptions it throws.
 - Validation with data annotations: the commands carry `[Required]`, `[StringLength]`, `[MaxLength]`, `[Range]` and `[EmailAddress]`, and ASP.NET Core rejects the request before the handler runs. The id always comes from the route, so it is marked `[JsonIgnore]` on the command and the controller copies it across, which stops a client from changing the row it targets in the body.
-- Business rules in the domain: `OMS_Domain/Rules/OrderStatusRules` answers two questions, whether a status may change to another and whether the address may still change. The domain holds the rule and the order handlers ask it, so the rule is in one place and is covered by tests on its own.
+- Business rules in the domain: `OMS_Domain/Rules/OrderStatusRules` answers two questions, whether a status may change to another and whether the address may still change. The domain holds the rule and the order handlers ask it, so the rule lives in one place, and the tests reach it through those handlers.
 - Soft delete: delete sets `IsDeleted` and `DeletedAt` instead of removing the row, and every read filters on `IsDeleted`, so a product or user that was removed is still there in the data. Deleting something already deleted answers `404`, which keeps a repeat delete harmless.
 - Filtered unique index: the unique indexes on `Users.Email` and `Users.Username` carry `HasFilter("[IsDeleted] = 0")`, so a soft-deleted user drops out of the index and the address becomes free, while two active users still cannot share one. The handler also checks for a duplicate first and answers `409` with the field that clashed.
 - Audit columns: the create handler sets `CreatedAt` (the column also has a `SYSUTCDATETIME()` default) and the update handlers set `UpdatedAt`, so the timestamps record when the change happened rather than when the row was saved. `CancelledAt` and `DeliveredAt` record the two status changes that matter later.
@@ -213,7 +213,7 @@ Order-Management-System.sln
 │   └── Rules/                      OrderStatusRules
 ├── OMS_Application/                use cases and their contracts
 │   ├── Feature/Products/           one folder per command or query
-│   ├── Feature/Users/
+│   ├── Feature/User/
 │   ├── Feature/Orders/
 │   ├── Interface/                  IRepository<T>, IUnitOfWork
 │   ├── DTO/                        ProductDto, UserDto, OrderDto, OrderSummaryDto, PagedRequest
@@ -231,5 +231,8 @@ Order-Management-System.sln
 │   └── Order-Management-System.http  manual requests
 ├── Order-Management-System.Tests/  xUnit tests
 ├── .github/workflows/CI.yml        build and test on push and PR
-└── terms.md                        glossary of backend terms
+├── terms.md                        glossary of backend terms
+└── terms.html                      the same glossary as a page to open in a browser
 ```
+
+The glossary is in `terms.md`, and `terms.html` is the same glossary as a page you can open in a browser.
