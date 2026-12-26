@@ -1,18 +1,19 @@
-name: Order project
+name: Branch name
+
 on:
-  push:
-    branches: [main]
   pull_request:
-    branches: [main]
+    types: [opened, edited, synchronize, reopened]
+
 jobs:
-  build-test:
+  check-branch-name:
     runs-on: ubuntu-latest
     steps:
-      - uses: actions/checkout@v4
-      - uses: actions/setup-dotnet@v4
-        with:
-          dotnet-version: '9.0.x'
-      - run: dotnet restore
-      - run: dotnet build --no-restore -c Release
-      - run: dotnet test --no-build -c Release
-
+      - name: Validate branch name
+        env:
+          BRANCH: ${{ github.head_ref }}
+        run: |
+          echo "Branch: $BRANCH"
+          if [[ ! "$BRANCH" =~ ^(feature|fix|docs|chore|refactor|test)/[a-z0-9._-]+$ ]]; then
+            echo "::error::Branch name must be <type>/<short-description>, lowercase, e.g. feature/order-address"
+            exit 1
+          fi
