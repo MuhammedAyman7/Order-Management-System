@@ -39,7 +39,7 @@ namespace OMS_Application.Feature.Products.Commands.UpdateProduct
             product.Stock = request.StockQuantity;
             product.UpdatedAt = DateTime.UtcNow;
                         
-            await _unitOfWork.SaveChangesAsync();
+            await _unitOfWork.SaveChangesAsync(cancellationToken);
 
             var result = new ProductDto
             {

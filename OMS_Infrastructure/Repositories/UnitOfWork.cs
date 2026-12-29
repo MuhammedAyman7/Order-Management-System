@@ -1,4 +1,7 @@
-﻿using OMS_Application.Interface;
+﻿using Microsoft.Data.SqlClient;
+using Microsoft.EntityFrameworkCore;
+using OMS_Application.Common.Exceptions;
+using OMS_Application.Interface;
 using OMS_Infrastructure.Context;
 using System;
 using System.Collections.Generic;
@@ -35,9 +38,18 @@ namespace OMS_Infrastructure.Repositories
             await _context.Database.RollbackTransactionAsync();
         }
 
-        public async Task<int> SaveChangesAsync()
+        public async Task<int> SaveChangesAsync(CancellationToken cancellationToken)
         {
-            return await _context.SaveChangesAsync();
+            try
+            {
+                return await _context.SaveChangesAsync(cancellationToken);
+            }
+            catch (DbUpdateException ex) when (ex.InnerException is SqlException sql
+                                               && (sql.Number == 2601 || sql.Number == 2627))
+            {
+                throw new DuplicateEntryException("Duplicate entry", ex);
+            }
+
         }
     }
 }

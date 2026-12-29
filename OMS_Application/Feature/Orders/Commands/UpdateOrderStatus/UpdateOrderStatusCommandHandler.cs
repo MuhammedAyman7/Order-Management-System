@@ -46,20 +46,21 @@ namespace OMS_Application.Feature.Orders.Commands.UpdateOrderStatus
                 return ResultResponse<OrderDto>.InvalidData($"Cannot change order status from {order.Status} to {request.Status}");
             }
 
+            var now = DateTime.UtcNow;
             order.Status = request.Status;
             if (request.Status == OrderStatus.Cancelled)
             {
-                order.CancelledAt = DateTime.UtcNow;
+                order.CancelledAt = now;
                 order.OrderItems.ForEach(item => item.Product.Stock += item.Quantity);
             }
             else if (request.Status == OrderStatus.Delivered)
-                order.DeliveredAt = DateTime.UtcNow;
-            else
-                order.UpdatedAt = DateTime.UtcNow;
+                order.DeliveredAt = now;
+
+            order.UpdatedAt = now;
 
             try
             {
-                await _unitOfWork.SaveChangesAsync();
+                await _unitOfWork.SaveChangesAsync(cancellationToken);
             }
             catch (DbUpdateConcurrencyException)
             {

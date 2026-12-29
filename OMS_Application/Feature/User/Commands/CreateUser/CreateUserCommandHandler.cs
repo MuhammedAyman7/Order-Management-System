@@ -1,6 +1,8 @@
 ﻿using MediatR;
 using Microsoft.AspNetCore.Identity;
 using OMS_Application.Common;
+using OMS_Application.Common.Exceptions;
+using OMS_Application.DTO;
 using OMS_Application.Interface;
 using OMS_Domain.Entities;
 using OMS_Domain.Enums;
@@ -57,7 +59,14 @@ namespace OMS_Application.Feature.Users.Commands.CreateUser
 
             await _userRepository.AddAsync(newUser);
 
-            await _unitOfWork.SaveChangesAsync();
+            try
+            {
+                await _unitOfWork.SaveChangesAsync(cancellationToken);
+            }
+            catch (DuplicateEntryException)
+            {
+                return ResultResponse<int>.Conflict("Email or username already exists");
+            }
 
             return new ResultResponse<int>
             {

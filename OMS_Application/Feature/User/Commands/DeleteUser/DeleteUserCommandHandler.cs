@@ -38,7 +38,7 @@
 
                 user.DeletedAt = DateTime.UtcNow;
 
-                await _unitOfWork.SaveChangesAsync();
+                await _unitOfWork.SaveChangesAsync(cancellationToken);
 
                 return ResultResponse<bool>.Success(true);
 

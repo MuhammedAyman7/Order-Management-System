@@ -44,7 +44,7 @@ namespace Order_Management_System.Tests
             Assert.Equal(command.StockQuantity, captured.Stock);
             Assert.NotNull(captured.CreatedAt);
             mockProduct.Verify(x => x.AddAsync(It.IsAny<Product>()), Times.Once);
-            mockUnitOfWork.Verify(x => x.SaveChangesAsync(), Times.Once);
+            mockUnitOfWork.Verify(x => x.SaveChangesAsync(It.IsAny<CancellationToken>()), Times.Once);
         }
 
         [Fact]
@@ -112,7 +112,7 @@ namespace Order_Management_System.Tests
             Assert.Equal(command.StockQuantity, existing.Stock);
             Assert.NotNull(existing.UpdatedAt);
             mockRepo.Verify(x => x.Update(It.IsAny<Product>()), Times.Never);
-            mockUnitOfWork.Verify(x => x.SaveChangesAsync(), Times.Once);
+            mockUnitOfWork.Verify(x => x.SaveChangesAsync(It.IsAny<CancellationToken>()), Times.Once);
         }
 
         [Fact]
@@ -132,7 +132,7 @@ namespace Order_Management_System.Tests
             // Assert
             Assert.Equal(AppStatusCodesEnum.NotFound, result.StatusCode);
             mockProduct.Verify(x => x.Update(It.IsAny<Product>()), Times.Never);
-            mockUnitOfWork.Verify(x => x.SaveChangesAsync(), Times.Never);
+            mockUnitOfWork.Verify(x => x.SaveChangesAsync(It.IsAny<CancellationToken>()), Times.Never);
         }
 
         [Fact]
@@ -151,7 +151,7 @@ namespace Order_Management_System.Tests
 
             // Assert
             Assert.Equal(AppStatusCodesEnum.NotFound, result.StatusCode);
-            mockUnitOfWork.Verify(x => x.SaveChangesAsync(), Times.Never);
+            mockUnitOfWork.Verify(x => x.SaveChangesAsync(It.IsAny<CancellationToken>()), Times.Never);
         }
 
         [Fact]
@@ -171,7 +171,7 @@ namespace Order_Management_System.Tests
             Assert.Equal(AppStatusCodesEnum.Success, result.StatusCode);
             Assert.True(existing.IsDeleted);
             Assert.NotNull(existing.DeletedAt);
-            mockUnitOfWork.Verify(x => x.SaveChangesAsync(), Times.Once);
+            mockUnitOfWork.Verify(x => x.SaveChangesAsync(It.IsAny<CancellationToken>()), Times.Once);
         }
 
         [Fact]
@@ -197,7 +197,7 @@ namespace Order_Management_System.Tests
 
             // Assert
             Assert.Equal(AppStatusCodesEnum.NotFound, result.StatusCode);
-            mockUnitOfWork.Verify(x => x.SaveChangesAsync(), Times.Never);
+            mockUnitOfWork.Verify(x => x.SaveChangesAsync(It.IsAny<CancellationToken>()), Times.Never);
         }
         [Fact]
         public async Task Handle_ValidQuery_ReturnsPagedProducts()

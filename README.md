@@ -191,9 +191,11 @@ The test project covers two levels. The handler tests use Moq to fake the reposi
 - Users: create with a duplicate email and with valid data, which checks that the password was hashed rather than stored, that the role defaults to `Customer` and that nothing is added on a conflict; get by id for a missing and a deleted user; the paged list; delete for a live, missing and already deleted user; and update with and without a password and for a missing user.
 - Orders: the status handler for a missing order, an illegal move from a final status, a legal move, cancelling (which restores stock and sets `CancelledAt`), delivering (which sets `DeliveredAt`), a concurrency conflict, and cancelling twice. The address handler for a missing order, the three locked statuses and the three that allow a change, which also checks `UpdatedAt`.
 
-That is 39 handler tests plus one integration test. The integration test starts the real application in memory with `WebApplicationFactory` and calls `/health`. The order creation handler and the order read handlers do not have unit tests yet, and they are the next gap to close.
+The HTTP smoke test starts the API with `WebApplicationFactory` and calls `/health` without a database. CI on Ubuntu runs this test and the unit tests with `dotnet test --filter "Category!=Integration"`.
 
-Run them with `dotnet test`, or from the Test Explorer in Visual Studio. The workflow in `.github/workflows/CI.yml` restores, builds in Release and runs the tests on `ubuntu-latest` with the .NET 9 SDK for every push and pull request to `main`. `main` is protected, so a change lands through a pull request with a green check.
+On Windows with SQL Server LocalDB installed, run `dotnet test --filter "Category=Integration"` for the SQL Server tests, or `dotnet test` for the full suite. The concurrency test creates a unique `OMSDb_Tests_<guid>` database, applies migrations, seeds its own user and order, checks the winning address after a stale write, and drops only its temporary database. No existing application data is needed.
+
+In the Docker phase, move the SQL Server tests to Testcontainers and remove the temporary CI filter.
 
 ## Not built yet
 

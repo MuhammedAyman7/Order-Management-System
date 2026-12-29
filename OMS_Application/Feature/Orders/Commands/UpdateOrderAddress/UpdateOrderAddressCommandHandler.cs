@@ -49,13 +49,21 @@ namespace OMS_Application.Feature.Orders.Commands.UpdateOrderAddress
             order.ShippingAddress = request.ShippingAddress;
             order.UpdatedAt = DateTime.UtcNow;
 
-            await _unitOfWork.SaveChangesAsync();
+            try
+            {
+                await _unitOfWork.SaveChangesAsync(cancellationToken);
+            }
+            catch (DbUpdateConcurrencyException)
+            {
+                return ResultResponse<OrderDto>.Conflict("The order was modified by another request, please try again.");
+            }
 
             var result = _mapper.Map<OrderDto>(order);
 
             return ResultResponse<OrderDto>.Success(result);
         }
     }
-}  
-           
+}
+
+
 
