@@ -14,5 +14,7 @@ jobs:
           dotnet-version: '9.0.x'
       - run: dotnet restore
       - run: dotnet build --no-restore -c Release
-      - run: dotnet test --no-build -c Release
+      # Phase 7: remove this filter when SQL Server runs in Testcontainers.
+      - name: Run unit tests and database-free smoke tests
+        run: dotnet test --no-build -c Release --filter "Category!=Integration"
 
