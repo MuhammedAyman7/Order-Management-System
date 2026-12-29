@@ -121,6 +121,7 @@ namespace Order_Management_System.Tests
             Assert.Equal(AppStatusCodesEnum.Success, result.StatusCode);
             Assert.Equal(OrderStatus.Cancelled, order.Status);
             Assert.NotNull(order.CancelledAt);
+            Assert.Equal(order.CancelledAt, order.UpdatedAt);
             Assert.Equal(stockBefore + 2, product.Stock);
             _unitOfWorkMock.Verify(u => u.SaveChangesAsync(It.IsAny<CancellationToken>()), Times.Once);
         }
@@ -139,6 +140,7 @@ namespace Order_Management_System.Tests
             Assert.Equal(OrderStatus.Delivered, order.Status);
             _unitOfWorkMock.Verify(u => u.SaveChangesAsync(It.IsAny<CancellationToken>()), Times.Once);
             Assert.NotNull(order.DeliveredAt);
+            Assert.Equal(order.DeliveredAt, order.UpdatedAt);
         }
 
         [Fact]

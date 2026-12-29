@@ -13,8 +13,6 @@ using OMS_Application.Interface;
 using OMS_Domain.Entities;
 using OMS_Domain.Enums;
 using System.Linq.Expressions;
-using System.Reflection.Metadata;
-using static Microsoft.EntityFrameworkCore.DbLoggerCategory.Database;
 
 
 namespace Order_Management_System.Tests
@@ -270,8 +268,9 @@ namespace Order_Management_System.Tests
             var mockHasher = new Mock<IPasswordHasher<User>>();
 
             mockRepo
-                .Setup(r => r.AnyAsync(It.IsAny<Expression<Func<User, bool>>>(), It.IsAny<CancellationToken>()))
-                .ReturnsAsync(false);
+                .Setup(r => r.FirstOrDefaultAsync(It.IsAny<Expression<Func<User, bool>>>(), It.IsAny<CancellationToken>()))
+                .ReturnsAsync((User?)null)
+                .Verifiable();
 
             mockUow
                 .Setup(u => u.SaveChangesAsync(It.IsAny<CancellationToken>()))
@@ -293,6 +292,8 @@ namespace Order_Management_System.Tests
 
             // Assert
             Assert.Equal(AppStatusCodesEnum.Conflict, result.StatusCode);
+            mockRepo.Verify();
+            mockUow.Verify(u => u.SaveChangesAsync(It.IsAny<CancellationToken>()), Times.Once);
         }
     }
 }
