@@ -34,7 +34,7 @@ namespace OMS_Application.Feature.Products.Commands.CreateProduct
 
             await _productRepository.AddAsync(product);
 
-            await _unitOfWork.SaveChangesAsync();
+            await _unitOfWork.SaveChangesAsync(cancellationToken);
 
             return new ResultResponse<int>
             {

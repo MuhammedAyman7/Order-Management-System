@@ -75,7 +75,7 @@ namespace Order_Management_System.Tests
                 CancellationToken.None);
 
             Assert.Equal(AppStatusCodesEnum.NotFound, result.StatusCode);
-            _unitOfWorkMock.Verify(u => u.SaveChangesAsync(), Times.Never);
+            _unitOfWorkMock.Verify(u => u.SaveChangesAsync(It.IsAny<CancellationToken>()), Times.Never);
         }
 
         [Fact]
@@ -88,7 +88,7 @@ namespace Order_Management_System.Tests
                 CancellationToken.None);
 
             Assert.Equal(AppStatusCodesEnum.InvalidData, result.StatusCode);
-            _unitOfWorkMock.Verify(u => u.SaveChangesAsync(), Times.Never);
+            _unitOfWorkMock.Verify(u => u.SaveChangesAsync(It.IsAny<CancellationToken>()), Times.Never);
         }
 
         [Fact]
@@ -104,7 +104,7 @@ namespace Order_Management_System.Tests
             Assert.Equal(AppStatusCodesEnum.Success, result.StatusCode);
             Assert.Equal(OrderStatus.Processing, order.Status);
             Assert.NotNull(order.UpdatedAt);
-            _unitOfWorkMock.Verify(u => u.SaveChangesAsync(), Times.Once);
+            _unitOfWorkMock.Verify(u => u.SaveChangesAsync(It.IsAny<CancellationToken>()), Times.Once);
         }
         [Fact]
         public async Task Handle_Cancelled_RestoresStockAndSetsCancelledAt()
@@ -122,7 +122,7 @@ namespace Order_Management_System.Tests
             Assert.Equal(OrderStatus.Cancelled, order.Status);
             Assert.NotNull(order.CancelledAt);
             Assert.Equal(stockBefore + 2, product.Stock);
-            _unitOfWorkMock.Verify(u => u.SaveChangesAsync(), Times.Once);
+            _unitOfWorkMock.Verify(u => u.SaveChangesAsync(It.IsAny<CancellationToken>()), Times.Once);
         }
 
         [Fact]
@@ -137,7 +137,7 @@ namespace Order_Management_System.Tests
 
             Assert.Equal(AppStatusCodesEnum.Success, result.StatusCode);
             Assert.Equal(OrderStatus.Delivered, order.Status);
-            _unitOfWorkMock.Verify(u => u.SaveChangesAsync(), Times.Once);
+            _unitOfWorkMock.Verify(u => u.SaveChangesAsync(It.IsAny<CancellationToken>()), Times.Once);
             Assert.NotNull(order.DeliveredAt);
         }
 
@@ -146,7 +146,7 @@ namespace Order_Management_System.Tests
         {
             SetupOrder(CreateOrder(OrderStatus.Pending));
             _unitOfWorkMock
-                .Setup(u => u.SaveChangesAsync())
+                .Setup(u => u.SaveChangesAsync(It.IsAny<CancellationToken>()))
                 .ThrowsAsync(new DbUpdateConcurrencyException());
 
             var result = await _handler.Handle(
@@ -170,7 +170,7 @@ namespace Order_Management_System.Tests
 
             Assert.Equal(AppStatusCodesEnum.InvalidData, result.StatusCode);
             Assert.Equal(stockBefore, product.Stock);
-            _unitOfWorkMock.Verify(u => u.SaveChangesAsync(), Times.Never);
+            _unitOfWorkMock.Verify(u => u.SaveChangesAsync(It.IsAny<CancellationToken>()), Times.Never);
         }
 
         [Fact]
@@ -183,7 +183,7 @@ namespace Order_Management_System.Tests
                 CancellationToken.None);
 
             Assert.Equal(AppStatusCodesEnum.NotFound, result.StatusCode);
-            _unitOfWorkMock.Verify(u => u.SaveChangesAsync(), Times.Never);
+            _unitOfWorkMock.Verify(u => u.SaveChangesAsync(It.IsAny<CancellationToken>()), Times.Never);
         }
 
         [Theory]
@@ -201,7 +201,7 @@ namespace Order_Management_System.Tests
 
             Assert.Equal(AppStatusCodesEnum.InvalidData, result.StatusCode);
             Assert.Equal("Old", order.ShippingAddress);
-            _unitOfWorkMock.Verify(u => u.SaveChangesAsync(), Times.Never);
+            _unitOfWorkMock.Verify(u => u.SaveChangesAsync(It.IsAny<CancellationToken>()), Times.Never);
         }
 
         [Theory]
@@ -220,7 +220,7 @@ namespace Order_Management_System.Tests
             Assert.Equal(AppStatusCodesEnum.Success, result.StatusCode);
             Assert.Equal("New", order.ShippingAddress);
             Assert.NotNull(order.UpdatedAt);
-            _unitOfWorkMock.Verify(u => u.SaveChangesAsync(), Times.Once);
+            _unitOfWorkMock.Verify(u => u.SaveChangesAsync(It.IsAny<CancellationToken>()), Times.Once);
         }
 
     }

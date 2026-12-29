@@ -49,7 +49,7 @@ namespace OMS_Application.Feature.Users.Commands.UpdateProduct
             }
             user.UpdatedAt = DateTime.UtcNow;
                         
-            await _unitOfWork.SaveChangesAsync();
+            await _unitOfWork.SaveChangesAsync(cancellationToken);
 
             var dto = _mapper.Map<UserDto>(user);
 

@@ -92,7 +92,7 @@ namespace OMS_Application.Feature.Orders.Commands.CreateOrder
 
             try
             {
-                await _unitOfWork.SaveChangesAsync();
+                await _unitOfWork.SaveChangesAsync(cancellationToken);
             }
 
             catch(DbUpdateConcurrencyException)

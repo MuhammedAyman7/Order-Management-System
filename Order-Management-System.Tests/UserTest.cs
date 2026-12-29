@@ -2,6 +2,7 @@
 using Microsoft.AspNetCore.Identity;
 using Moq;
 using OMS_Application.Common;
+using OMS_Application.Common.Exceptions;
 using OMS_Application.DTO;
 using OMS_Application.Feature.Users.Commands.CreateUser;
 using OMS_Application.Feature.Users.Commands.DeleteUser;
@@ -12,6 +13,8 @@ using OMS_Application.Interface;
 using OMS_Domain.Entities;
 using OMS_Domain.Enums;
 using System.Linq.Expressions;
+using System.Reflection.Metadata;
+using static Microsoft.EntityFrameworkCore.DbLoggerCategory.Database;
 
 
 namespace Order_Management_System.Tests
@@ -35,7 +38,7 @@ namespace Order_Management_System.Tests
 
             Assert.Equal(AppStatusCodesEnum.Conflict, result.StatusCode);
             mockRepo.Verify(x => x.AddAsync(It.IsAny<User>()), Times.Never);
-            mockUow.Verify(x => x.SaveChangesAsync(), Times.Never);
+            mockUow.Verify(x => x.SaveChangesAsync(It.IsAny<CancellationToken>()), Times.Never);
         }
 
         [Fact]
@@ -62,7 +65,7 @@ namespace Order_Management_System.Tests
             Assert.Equal("HASHED", captured.PasswordHash);
             Assert.NotEqual(command.Password, captured.PasswordHash);
             Assert.Equal(UserRole.Customer, captured.Role);
-            mockUow.Verify(x => x.SaveChangesAsync(), Times.Once);
+            mockUow.Verify(x => x.SaveChangesAsync(It.IsAny<CancellationToken>()), Times.Once);
         }
 
         [Fact]
@@ -155,7 +158,7 @@ namespace Order_Management_System.Tests
             Assert.Equal(AppStatusCodesEnum.Success, result.StatusCode);
             Assert.True(existing.IsDeleted);
             Assert.NotNull(existing.DeletedAt);
-            mockUow.Verify(x => x.SaveChangesAsync(), Times.Once);
+            mockUow.Verify(x => x.SaveChangesAsync(It.IsAny<CancellationToken>()), Times.Once);
         }
 
         [Fact]
@@ -170,7 +173,7 @@ namespace Order_Management_System.Tests
             var result = await handler.Handle(new DeleteUserCommand(9), CancellationToken.None);
 
             Assert.Equal(AppStatusCodesEnum.NotFound, result.StatusCode);
-            mockUow.Verify(x => x.SaveChangesAsync(), Times.Never);
+            mockUow.Verify(x => x.SaveChangesAsync(It.IsAny<CancellationToken>()), Times.Never);
         }
 
         [Fact]
@@ -186,7 +189,7 @@ namespace Order_Management_System.Tests
             var result = await handler.Handle(new DeleteUserCommand(3), CancellationToken.None);
 
             Assert.Equal(AppStatusCodesEnum.NotFound, result.StatusCode);
-            mockUow.Verify(x => x.SaveChangesAsync(), Times.Never);
+            mockUow.Verify(x => x.SaveChangesAsync(It.IsAny<CancellationToken>()), Times.Never);
         }
         [Fact]
         public async Task UpdateUser_ValidCommand_UpdatesFieldsAndSavesOnce()
@@ -211,7 +214,7 @@ namespace Order_Management_System.Tests
             Assert.Equal("Giza", existing.Address);
             Assert.NotNull(existing.UpdatedAt);
             mockHasher.Verify(x => x.HashPassword(It.IsAny<User>(), It.IsAny<string>()), Times.Never);
-            mockUow.Verify(x => x.SaveChangesAsync(), Times.Once);
+            mockUow.Verify(x => x.SaveChangesAsync(It.IsAny<CancellationToken>()), Times.Once);
         }
 
         [Fact]
@@ -234,7 +237,7 @@ namespace Order_Management_System.Tests
 
             Assert.Equal(AppStatusCodesEnum.Success, result.StatusCode);
             Assert.Equal("NEWHASH", existing.PasswordHash);
-            mockUow.Verify(x => x.SaveChangesAsync(), Times.Once);
+            mockUow.Verify(x => x.SaveChangesAsync(It.IsAny<CancellationToken>()), Times.Once);
         }
 
         [Fact]
@@ -255,7 +258,41 @@ namespace Order_Management_System.Tests
 
             Assert.Equal(AppStatusCodesEnum.NotFound, missing.StatusCode);
             Assert.Equal(AppStatusCodesEnum.NotFound, deleted.StatusCode);
-            mockUow.Verify(x => x.SaveChangesAsync(), Times.Never);
+            mockUow.Verify(x => x.SaveChangesAsync(It.IsAny<CancellationToken>()), Times.Never);
+        }
+
+        [Fact]
+        public async Task Handle_DuplicateOnSave_ReturnsConflict()
+        {
+            // Arrange
+            var mockRepo = new Mock<IRepository<User>>();
+            var mockUow = new Mock<IUnitOfWork>();
+            var mockHasher = new Mock<IPasswordHasher<User>>();
+
+            mockRepo
+                .Setup(r => r.AnyAsync(It.IsAny<Expression<Func<User, bool>>>(), It.IsAny<CancellationToken>()))
+                .ReturnsAsync(false);
+
+            mockUow
+                .Setup(u => u.SaveChangesAsync(It.IsAny<CancellationToken>()))
+                .ThrowsAsync(new DuplicateEntryException("Duplicate entry", new Exception()));
+
+            var handler = new CreateUserCommandHandler(mockRepo.Object, mockUow.Object, mockHasher.Object);
+
+            // Act
+            var result = await handler.Handle(
+                new CreateUserCommand
+                {
+                    FullName = "A",
+                    Phone = "1",
+                    Username = "a",
+                    Email = "a@a.com",
+                    Password = "Password1"
+                },
+                CancellationToken.None);
+
+            // Assert
+            Assert.Equal(AppStatusCodesEnum.Conflict, result.StatusCode);
         }
     }
 }

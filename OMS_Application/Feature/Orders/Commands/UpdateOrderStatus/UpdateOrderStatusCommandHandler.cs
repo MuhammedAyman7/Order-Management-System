@@ -54,12 +54,12 @@ namespace OMS_Application.Feature.Orders.Commands.UpdateOrderStatus
             }
             else if (request.Status == OrderStatus.Delivered)
                 order.DeliveredAt = DateTime.UtcNow;
-            else
-                order.UpdatedAt = DateTime.UtcNow;
+    
+            order.UpdatedAt = DateTime.UtcNow;
 
             try
             {
-                await _unitOfWork.SaveChangesAsync();
+                await _unitOfWork.SaveChangesAsync(cancellationToken);
             }
             catch (DbUpdateConcurrencyException)
             {
